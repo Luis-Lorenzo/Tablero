@@ -374,6 +374,42 @@ describe("rutas de /api/archivos", () => {
     });
   });
 
+  it("sube audio con MIME genérico deduciendo el tipo por la extensión", async () => {
+    const audio = Buffer.from("ID3 contenido de audio de prueba");
+
+    for (const caso of [
+      { nombre: "pista.mp3", esperado: "audio/mpeg" },
+      { nombre: "voz.ogg", esperado: "audio/ogg" },
+      { nombre: "sonido.wav", esperado: "audio/wav" }
+    ]) {
+      const subida = await request(montado.app)
+        .post(`/api/archivos?nombre=${encodeURIComponent(caso.nombre)}`)
+        .set("Cookie", cookie)
+        .set("Content-Type", "application/octet-stream")
+        .send(audio);
+      expect(subida.status).toBe(201);
+      expect(subida.body.nombre).toBe(caso.nombre);
+      expect(subida.body.tipo).toBe(caso.esperado);
+      expect(subida.body.vista).toBe("audio");
+
+      const listado = await request(montado.app)
+        .get("/api/archivos")
+        .set("Cookie", cookie);
+      expect(listado.status).toBe(200);
+      const persistido = (listado.body as Array<{ id: string; tipo: string }>).find(
+        archivo => archivo.id === subida.body.id
+      );
+      expect(persistido?.tipo).toBe(caso.esperado);
+
+      const descarga = await request(montado.app)
+        .get(`/api/archivos/${subida.body.id}`)
+        .set("Cookie", cookie);
+      expect(descarga.status).toBe(200);
+      expect(descarga.headers["content-type"]).toContain(caso.esperado);
+      expect(descarga.body).toEqual(audio);
+    }
+  });
+
   it("permite subir y editar archivos .md, .json y .csv con vista 'texto'", async () => {
     for (const caso of [
       { nombre: "notas.md", tipo: "text/markdown", body: "# Título\nHola", next: "# Editado" },
