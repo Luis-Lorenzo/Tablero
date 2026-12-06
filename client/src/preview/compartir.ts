@@ -132,7 +132,7 @@ export function parsearCantidadMonedas(valor: string): number {
   return Number.isFinite(n) && n > 0 ? n : 0;
 }
 
-/** Resuelve la cantidad real de monedas a transferir acotada al saldo disponible (0 si no se puede enviar). */
+/** Resuelve la cantidad de monedas solicitada (0 si no se puede enviar). */
 export function resolverCantidadEnvioMonedas(
   valor: string,
   saldoActual: number
@@ -142,8 +142,8 @@ export function resolverCantidadEnvioMonedas(
     : 0;
   if (saldo <= 0) return 0;
   const cantidad = parsearCantidadMonedas(valor);
-  if (cantidad <= 0) return 0;
-  return Math.min(saldo, cantidad);
+  if (cantidad > saldo) return 0;
+  return cantidad;
 }
 
 /** Incrementa la cantidad escrita mediante los botones rápidos (+1, +5, +10), acotando al saldo. */

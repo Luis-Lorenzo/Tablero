@@ -65,7 +65,11 @@ describe("campo de cantidad en Enviar monedas (PopoverPalomaEnviar)", () => {
     expect(resolverCantidadEnvioMonedas("", 50)).toBe(0);
     expect(resolverCantidadEnvioMonedas("0", 50)).toBe(0);
     expect(resolverCantidadEnvioMonedas("5", 0)).toBe(0);
-    expect(resolverCantidadEnvioMonedas("80", 50)).toBe(50);
+  });
+
+  it("bloquea un importe superior al saldo y permite enviarlo al corregirlo", () => {
+    expect(resolverCantidadEnvioMonedas("51", 50)).toBe(0);
+    expect(resolverCantidadEnvioMonedas("50", 50)).toBe(50);
   });
 
   it("aplica correctamente los atajos +1, +5 y +10 tanto desde vacío como desde un número escrito", () => {

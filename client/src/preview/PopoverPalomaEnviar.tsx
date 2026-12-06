@@ -3,6 +3,7 @@ import { X } from "lucide-react";
 import {
   incrementarCantidadMonedas,
   nuevoIdElemento,
+  parsearCantidadMonedas,
   resolverCantidadEnvioMonedas,
   sanitizarEntradaCantidadMonedas
 } from "./compartir";
@@ -99,6 +100,7 @@ export function PopoverPalomaEnviar({
     : elementosEnviables.filter(el => el.tipo !== "macro");
 
   const saldoActual = saldoDeDivisa(divisaSelId);
+  const saldoInsuficiente = parsearCantidadMonedas(cantidadMonedasTexto) > saldoActual;
   const cantidadMonedasValida = resolverCantidadEnvioMonedas(
     cantidadMonedasTexto,
     saldoActual
@@ -392,6 +394,7 @@ export function PopoverPalomaEnviar({
                     step={1}
                     placeholder="1"
                     aria-label="Cantidad de monedas a enviar"
+                    aria-invalid={saldoInsuficiente}
                     value={cantidadMonedasTexto}
                     onKeyDown={e => {
                       if (
@@ -434,6 +437,9 @@ export function PopoverPalomaEnviar({
                     {enviandoMonedas ? "..." : "Enviar"}
                   </button>
                 </div>
+                {saldoInsuficiente && (
+                  <span role="status">Fondos insuficientes. Saldo disponible: {saldoActual}.</span>
+                )}
               </div>
             </div>
           )}
