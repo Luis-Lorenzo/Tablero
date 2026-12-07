@@ -7,13 +7,16 @@ function read(name: string, fallback = ""): string {
 
 const env = process.env.NODE_ENV ?? "development";
 
+/** Secreto de sesión que se usa solo en desarrollo y en las pruebas. Es público. */
+export const SESSION_SECRET_DESARROLLO = "dev-only-insecure-secret";
+
 export const config = {
   env,
   isProduction: env === "production",
   isTest: env === "test",
   port: Number(process.env.PORT) || 8080,
   databaseUrl: read("DATABASE_URL"),
-  sessionSecret: read("SESSION_SECRET", "dev-only-insecure-secret"),
+  sessionSecret: read("SESSION_SECRET", SESSION_SECRET_DESARROLLO),
   admin: {
     email: read("ADMIN_EMAIL"),
     password: read("ADMIN_PASSWORD")
@@ -43,6 +46,20 @@ export const config = {
     senderName: read("BREVO_SENDER_NAME", "Pocket Rol")
   }
 } as const;
+
+/**
+ * En producción el servidor no arranca con el secreto de desarrollo: está en el
+ * repositorio y con él cualquiera podría firmar una cookie de sesión válida.
+ */
+export function comprobarSecretoSesion(isProduction: boolean, sessionSecret: string): void {
+  if (isProduction && sessionSecret === SESSION_SECRET_DESARROLLO) {
+    throw new Error(
+      "Falta SESSION_SECRET: en producción no se puede usar el secreto de desarrollo."
+    );
+  }
+}
+
+comprobarSecretoSesion(config.isProduction, config.sessionSecret);
 
 export type AppConfig = typeof config;
 export type R2Config = AppConfig["r2"];
