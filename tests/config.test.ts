@@ -8,8 +8,12 @@ describe("comprobarSecretoSesion", () => {
     );
   });
 
-  it("deja arrancar en producción con un secreto propio", () => {
-    expect(() => comprobarSecretoSesion(true, "un-secreto-largo-y-aleatorio")).not.toThrow();
+  it("deja arrancar en producción con un secreto propio de al menos 32 caracteres", () => {
+    expect(() => comprobarSecretoSesion(true, "x".repeat(32))).not.toThrow();
+  });
+
+  it("falla en producción si el secreto es demasiado corto", () => {
+    expect(() => comprobarSecretoSesion(true, "loquesea")).toThrow(/demasiado corto/);
   });
 
   it("deja usar el secreto de desarrollo fuera de producción", () => {

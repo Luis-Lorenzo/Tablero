@@ -48,14 +48,19 @@ export const config = {
 } as const;
 
 /**
- * En producción el servidor no arranca con el secreto de desarrollo: está en el
- * repositorio y con él cualquiera podría firmar una cookie de sesión válida.
+ * En producción el servidor no arranca con el secreto de desarrollo (está en el
+ * repositorio y con él cualquiera podría firmar una cookie de sesión válida) ni con
+ * uno corto, que se podría adivinar probando.
  */
 export function comprobarSecretoSesion(isProduction: boolean, sessionSecret: string): void {
-  if (isProduction && sessionSecret === SESSION_SECRET_DESARROLLO) {
+  if (!isProduction) return;
+  if (sessionSecret === SESSION_SECRET_DESARROLLO) {
     throw new Error(
       "Falta SESSION_SECRET: en producción no se puede usar el secreto de desarrollo."
     );
+  }
+  if (sessionSecret.length < 32) {
+    throw new Error("SESSION_SECRET es demasiado corto: en producción usa al menos 32 caracteres aleatorios.");
   }
 }
 
