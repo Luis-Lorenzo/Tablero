@@ -24,6 +24,7 @@ especificaciones vigentes.
 | [requisitos-funcionales.md](requisitos-funcionales.md) | Comportamiento observable: cuentas, mesas, sala, archivos, pizarra, mapa, chat, música y administración. | Para implementar, probar o validar una función. |
 | [requisitos-no-funcionales.md](requisitos-no-funcionales.md) | Seguridad, rendimiento, límites, fiabilidad, mantenibilidad, CI/CD y privacidad. | Para revisar calidad, despliegue o riesgos. |
 | [modelo-datos.md](modelo-datos.md) | Tablas, relaciones, campos JSONB y reglas de persistencia. | Para cambiar el esquema o entender el estado guardado. |
+| [sprint-3.md](sprint-3.md) | Selección de aportaciones realizadas en repositorios de compañeros durante el Sprint 3. | Para revisar el seguimiento y evidencias de colaboración del Sprint 3. |
 
 ## Fuentes externas (leer aparte del proyecto)
 
