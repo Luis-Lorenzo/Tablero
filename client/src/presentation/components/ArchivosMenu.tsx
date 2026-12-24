@@ -24,6 +24,15 @@ function formatearTamano(bytes: number): string {
 }
 
 function iconoDeArchivo(vista: PublicArchivo["vista"]) {
+  if (vista === "audio") {
+    return (
+      <img
+        src="/vinilo-audio.png"
+        alt="Audio"
+        style={{ width: 18, height: 18, objectFit: "contain", display: "block" }}
+      />
+    );
+  }
   if (vista === "imagen") return <ImageIcon size={15} aria-hidden="true" />;
   if (vista === "pdf" || vista === "docx" || vista === "texto") {
     return <FileText size={15} aria-hidden="true" />;

@@ -190,7 +190,8 @@ describe("FASE E: PJ, Intercambio, Susurros Grupales y Macros en Objetos", () =>
       fichaArchivoId: fichaId,
       fichaNombre: "Hoja de Elara.pdf",
       pdfs: [{ archivoId: pdfId, nombre: "Hechizos.pdf" }],
-      notas: "Secreto del personaje"
+      notas: "Secreto del personaje",
+      notasTablero: []
     });
 
     const eventoWs = await promesaEvento;
@@ -225,7 +226,8 @@ describe("FASE E: PJ, Intercambio, Susurros Grupales y Macros en Objetos", () =>
       fichaArchivoId: fichaId,
       fichaNombre: "Hoja de Elara.pdf",
       pdfs: [{ archivoId: pdfId, nombre: "Hechizos.pdf" }],
-      notas: "Secreto del personaje"
+      notas: "Secreto del personaje",
+      notasTablero: []
     });
 
     const estadoJ2 = await request(app)
@@ -237,7 +239,8 @@ describe("FASE E: PJ, Intercambio, Susurros Grupales y Macros en Objetos", () =>
       fichaArchivoId: null,
       fichaNombre: null,
       pdfs: [],
-      notas: ""
+      notas: "",
+      notasTablero: []
     });
   });
 

@@ -3,6 +3,7 @@ import {
   personajeVacio,
   sanitizarDivisasConfig,
   sanitizarMusicaAmbiente,
+  sanitizarPersonajeNotasTablero,
   sanitizarPersonajePdfs,
   type EstadoMesa,
   type Mesa,
@@ -242,8 +243,9 @@ export class PgMesaRepository implements MesaRepository {
       pj_ficha_nombre: string | null;
       pj_pdfs: unknown;
       pj_notas: string | null;
+      pj_notas_tablero: unknown;
     }>(
-      `SELECT pj_retrato_archivo_id, pj_ficha_archivo_id, pj_ficha_nombre, pj_pdfs, pj_notas
+      `SELECT pj_retrato_archivo_id, pj_ficha_archivo_id, pj_ficha_nombre, pj_pdfs, pj_notas, pj_notas_tablero
        FROM mesa_jugadores
        WHERE mesa_id = $1 AND user_id = $2`,
       [mesaId, userId]
@@ -256,7 +258,8 @@ export class PgMesaRepository implements MesaRepository {
       fichaArchivoId: row.pj_ficha_archivo_id ?? null,
       fichaNombre: row.pj_ficha_nombre ?? null,
       pdfs: sanitizarPersonajePdfs(row.pj_pdfs),
-      notas: typeof row.pj_notas === "string" ? row.pj_notas : ""
+      notas: typeof row.pj_notas === "string" ? row.pj_notas : "",
+      notasTablero: sanitizarPersonajeNotasTablero(row.pj_notas_tablero)
     };
   }
 
@@ -279,20 +282,25 @@ export class PgMesaRepository implements MesaRepository {
         patch.fichaNombre !== undefined ? patch.fichaNombre : actual.fichaNombre,
       pdfs:
         patch.pdfs !== undefined ? sanitizarPersonajePdfs(patch.pdfs) : actual.pdfs,
-      notas: patch.notas !== undefined ? patch.notas : actual.notas
+      notas: patch.notas !== undefined ? patch.notas : actual.notas,
+      notasTablero:
+        patch.notasTablero !== undefined
+          ? sanitizarPersonajeNotasTablero(patch.notasTablero)
+          : (actual.notasTablero ?? [])
     };
 
     await this.pool.query(
       `INSERT INTO mesa_jugadores (
-         mesa_id, user_id, pj_retrato_archivo_id, pj_ficha_archivo_id, pj_ficha_nombre, pj_pdfs, pj_notas
+         mesa_id, user_id, pj_retrato_archivo_id, pj_ficha_archivo_id, pj_ficha_nombre, pj_pdfs, pj_notas, pj_notas_tablero
        )
-       VALUES ($1, $2, $3, $4, $5, $6::jsonb, $7)
+       VALUES ($1, $2, $3, $4, $5, $6::jsonb, $7, $8::jsonb)
        ON CONFLICT (mesa_id, user_id) DO UPDATE SET
          pj_retrato_archivo_id = EXCLUDED.pj_retrato_archivo_id,
          pj_ficha_archivo_id = EXCLUDED.pj_ficha_archivo_id,
          pj_ficha_nombre = EXCLUDED.pj_ficha_nombre,
          pj_pdfs = EXCLUDED.pj_pdfs,
-         pj_notas = EXCLUDED.pj_notas`,
+         pj_notas = EXCLUDED.pj_notas,
+         pj_notas_tablero = EXCLUDED.pj_notas_tablero`,
       [
         mesaId,
         userId,
@@ -300,7 +308,8 @@ export class PgMesaRepository implements MesaRepository {
         siguiente.fichaArchivoId,
         siguiente.fichaNombre,
         JSON.stringify(siguiente.pdfs),
-        siguiente.notas
+        siguiente.notas,
+        JSON.stringify(siguiente.notasTablero ?? [])
       ]
     );
 

@@ -123,12 +123,21 @@ export interface PersonajePdfMeta {
   nombre: string;
 }
 
+export interface PersonajeNotaTablero {
+  id: string;
+  titulo: string;
+  texto: string;
+  icono: string;
+  color: string;
+}
+
 export interface PersonajeJugadorMesa {
   retratoArchivoId: string | null;
   fichaArchivoId: string | null;
   fichaNombre: string | null;
   pdfs: PersonajePdfMeta[];
   notas: string;
+  notasTablero?: PersonajeNotaTablero[];
 }
 
 export function personajeVacio(): PersonajeJugadorMesa {
@@ -137,8 +146,34 @@ export function personajeVacio(): PersonajeJugadorMesa {
     fichaArchivoId: null,
     fichaNombre: null,
     pdfs: [],
-    notas: ""
+    notas: "",
+    notasTablero: []
   };
+}
+
+export function sanitizarPersonajeNotasTablero(raw: unknown): PersonajeNotaTablero[] {
+  if (!Array.isArray(raw)) return [];
+  const limpias: PersonajeNotaTablero[] = [];
+  const vistos = new Set<string>();
+  for (const item of raw) {
+    if (!item || typeof item !== "object" || Array.isArray(item)) continue;
+    const obj = item as Record<string, unknown>;
+    const id = typeof obj.id === "string" ? obj.id.trim().slice(0, 80) : "";
+    if (!id || vistos.has(id)) continue;
+    const titulo = typeof obj.titulo === "string" ? obj.titulo.trim().slice(0, 60) : "";
+    if (!titulo) continue;
+    const texto = typeof obj.texto === "string" ? obj.texto.slice(0, 8000) : "";
+    const icono =
+      typeof obj.icono === "string" && obj.icono.trim()
+        ? obj.icono.trim().slice(0, 16)
+        : "📝";
+    const colorRaw = typeof obj.color === "string" ? obj.color.trim() : "";
+    const color = /^#[0-9a-fA-F]{6}$/.test(colorRaw) ? colorRaw : "#e8c56a";
+    vistos.add(id);
+    limpias.push({ id, titulo, texto, icono, color });
+    if (limpias.length >= 60) break;
+  }
+  return limpias;
 }
 
 export function sanitizarPersonajePdfs(raw: unknown): PersonajePdfMeta[] {
@@ -290,7 +325,8 @@ export class MemoryMesaRepository implements MesaRepository {
     if (!actual) return personajeVacio();
     return {
       ...actual,
-      pdfs: actual.pdfs.map(p => ({ ...p }))
+      pdfs: actual.pdfs.map(p => ({ ...p })),
+      notasTablero: (actual.notasTablero ?? []).map(n => ({ ...n }))
     };
   }
 
@@ -313,7 +349,11 @@ export class MemoryMesaRepository implements MesaRepository {
         patch.fichaNombre !== undefined ? patch.fichaNombre : actual.fichaNombre,
       pdfs:
         patch.pdfs !== undefined ? patch.pdfs.map(p => ({ ...p })) : actual.pdfs,
-      notas: patch.notas !== undefined ? patch.notas : actual.notas
+      notas: patch.notas !== undefined ? patch.notas : actual.notas,
+      notasTablero:
+        patch.notasTablero !== undefined
+          ? sanitizarPersonajeNotasTablero(patch.notasTablero)
+          : (actual.notasTablero ?? []).map(n => ({ ...n }))
     };
     this.personajes.set(this.clavePersonaje(mesaId, userId), siguiente);
 
@@ -327,7 +367,8 @@ export class MemoryMesaRepository implements MesaRepository {
 
     return {
       ...siguiente,
-      pdfs: siguiente.pdfs.map(p => ({ ...p }))
+      pdfs: siguiente.pdfs.map(p => ({ ...p })),
+      notasTablero: (siguiente.notasTablero ?? []).map(n => ({ ...n }))
     };
   }
 }

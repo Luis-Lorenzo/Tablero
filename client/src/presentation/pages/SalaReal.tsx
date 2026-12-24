@@ -1296,11 +1296,14 @@ function SalaRealContent({
           }
         });
       } else if (elemento.tipo === "archivo") {
-        await mesasApi.compartir(mesa.id, {
+        const transferencia = await mesasApi.compartir(mesa.id, {
           receptorId: destino.usuarioId,
           tipo: "archivo",
           archivoId: elemento.archivoId
         });
+        if (transferencia?.id) {
+          positsPendientesEnvioRef.current.set(transferencia.id, elemento.id);
+        }
       }
       mostrarAvisoBreve(`Solicitud enviada a ${destino.nombre}.`);
     } catch (envioError) {
@@ -2000,9 +2003,21 @@ function SalaRealContent({
         if (res && res.destinatarios === 0) {
           mostrarAvisoBreve("No hay otros jugadores en la mesa para compartir.");
         } else {
+          setElementosMesa(prev => prev.filter(el => el.id !== elemento.id));
+          if (elemento.tipo === "objeto") {
+            const cant = Math.max(1, elemento.cantidad ?? 1);
+            setMochila(prev =>
+              prev.flatMap(item => {
+                if (item.id !== elemento.id) return [item];
+                const restante = item.cantidad - cant;
+                return restante > 0 ? [{ ...item, cantidad: restante }] : [];
+              })
+            );
+          }
           mostrarAvisoBreve("Compartido con todos los jugadores de la mesa.");
         }
       } else {
+        setElementosMesa(prev => prev.filter(el => el.id !== elemento.id));
         mostrarAvisoBreve("Compartido con toda la mesa.");
       }
     } catch (envioError) {

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Sparkles } from "lucide-react";
 import { DadoPixelD6, DadoPixelPoliedro, type TipoDadoPoliedro } from "./Dado";
+import { tirarDadoCripto } from "../../preview/azar";
 import { reproducirSonidoRoll, reproducirSonidoTirada } from "../../preview/sonidoDados";
 
 interface Tirada {
@@ -32,7 +33,7 @@ export function MiniDadosClicker() {
   const [pulso, setPulso] = useState(0);
 
   function lanzar(etiqueta: string, caras: number) {
-    const valor = Math.floor(Math.random() * caras) + 1;
+    const valor = tirarDadoCripto(caras);
     setUltima({ dado: etiqueta, valor, max: caras });
     setTiradas(prev => prev + 1);
     setPulso(prev => prev + 1);

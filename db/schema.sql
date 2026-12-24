@@ -143,6 +143,7 @@ ALTER TABLE mesa_jugadores ADD COLUMN IF NOT EXISTS pj_ficha_archivo_id UUID REF
 ALTER TABLE mesa_jugadores ADD COLUMN IF NOT EXISTS pj_ficha_nombre TEXT;
 ALTER TABLE mesa_jugadores ADD COLUMN IF NOT EXISTS pj_pdfs JSONB NOT NULL DEFAULT '[]'::jsonb;
 ALTER TABLE mesa_jugadores ADD COLUMN IF NOT EXISTS pj_notas TEXT NOT NULL DEFAULT '';
+ALTER TABLE mesa_jugadores ADD COLUMN IF NOT EXISTS pj_notas_tablero JSONB NOT NULL DEFAULT '[]'::jsonb;
 
 -- Estado personal en mesa de cada jugador (notas/archivos colocados o archivados),
 -- aislado por (mesa_id, user_id). Los binarios viven en R2, aquí solo metadatos.

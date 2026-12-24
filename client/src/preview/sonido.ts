@@ -163,83 +163,63 @@ export function reproducirSonidoPing(): void {
   }
 }
 
+const SONIDOS_GANAR_DINERO = [
+  "/sonidos/dinero/ganar/ganar-1.mp3",
+  "/sonidos/dinero/ganar/ganar-2.mp3",
+  "/sonidos/dinero/ganar/ganar-3.mp3",
+  "/sonidos/dinero/ganar/ganar-4.mp3",
+  "/sonidos/dinero/ganar/ganar-5.mp3",
+  "/sonidos/dinero/ganar/ganar-6.mp3"
+] as const;
+
+const SONIDOS_PERDER_DINERO = [
+  "/sonidos/dinero/perder/perder-1.mp3",
+  "/sonidos/dinero/perder/perder-2.mp3",
+  "/sonidos/dinero/perder/perder-3.mp3",
+  "/sonidos/dinero/perder/perder-4.mp3",
+  "/sonidos/dinero/perder/perder-5.mp3"
+] as const;
+
+let ultimoIndiceGanar = -1;
+let ultimoIndicePerder = -1;
+
+function elegirAleatorioSinRepetir(
+  lista: readonly string[],
+  ultimo: number
+): { ruta: string; indice: number } {
+  const total = lista.length;
+  let indice = Math.floor(Math.random() * total);
+  if (total > 1 && indice === ultimo) {
+    indice = (indice + 1 + Math.floor(Math.random() * (total - 1))) % total;
+  }
+  return { ruta: lista[indice], indice };
+}
+
 /**
- * Reproduce un sonido de monedas al cambiar la divisa:
- * - `delta >= 0`: "chiclín" metálico brillante y adictivo de moneda ganada.
- * - `delta < 0`: cadencia descendente melancólica de pérdida de dinero.
+ * Reproduce un sonido aleatorio al cambiar la divisa:
+ * - `delta >= 0`: uno aleatorio de `sonidos/dinero/ganar/`.
+ * - `delta < 0`: uno aleatorio de `sonidos/dinero/perder/`.
  */
 export function reproducirSonidoMonedas(delta: number = 1): void {
   if (estaSonidoSilenciado()) return;
 
   try {
-    const AudioCtx =
-      window.AudioContext ||
-      (window as unknown as { webkitAudioContext?: typeof AudioContext })
-        .webkitAudioContext;
-    if (!AudioCtx) return;
+    if (typeof Audio === "undefined") return;
 
-    const ctx = new AudioCtx();
-    const ahora = ctx.currentTime;
-
+    let ruta: string;
     if (delta >= 0) {
-      // "Chiclín!" brillante de moneda: ataque rápido en quinta/octava + cola cristalina
-      const notas = [
-        { t: 0, freq: 987.77, dur: 0.085, gain: 0.07, tipo: "triangle" as OscillatorType },
-        { t: 0.058, freq: 1318.51, dur: 0.28, gain: 0.08, tipo: "sine" as OscillatorType },
-        { t: 0.058, freq: 2637.02, dur: 0.22, gain: 0.036, tipo: "triangle" as OscillatorType },
-        { t: 0.11, freq: 1975.53, dur: 0.22, gain: 0.03, tipo: "sine" as OscillatorType },
-        { t: 0.135, freq: 3135.96, dur: 0.16, gain: 0.018, tipo: "sine" as OscillatorType }
-      ];
-
-      for (const n of notas) {
-        const osc = ctx.createOscillator();
-        const ganancia = ctx.createGain();
-        osc.type = n.tipo;
-        osc.frequency.setValueAtTime(n.freq, ahora + n.t);
-
-        ganancia.gain.setValueAtTime(0.0001, ahora + n.t);
-        ganancia.gain.exponentialRampToValueAtTime(n.gain, ahora + n.t + 0.008);
-        ganancia.gain.exponentialRampToValueAtTime(0.0001, ahora + n.t + n.dur);
-
-        osc.connect(ganancia);
-        ganancia.connect(ctx.destination);
-        osc.start(ahora + n.t);
-        osc.stop(ahora + n.t + n.dur + 0.02);
-      }
+      const eleccion = elegirAleatorioSinRepetir(SONIDOS_GANAR_DINERO, ultimoIndiceGanar);
+      ultimoIndiceGanar = eleccion.indice;
+      ruta = eleccion.ruta;
     } else {
-      // Sonido triste/descendente cuando pierdes dinero
-      const filtro = ctx.createBiquadFilter();
-      filtro.type = "lowpass";
-      filtro.frequency.setValueAtTime(920, ahora);
-      filtro.connect(ctx.destination);
-
-      const caida = [
-        { t: 0, f1: 392.0, f2: 369.99, dur: 0.13, gain: 0.065 },
-        { t: 0.11, f1: 349.23, f2: 311.13, dur: 0.15, gain: 0.06 },
-        { t: 0.23, f1: 293.66, f2: 220.0, dur: 0.24, gain: 0.055 }
-      ];
-
-      for (const c of caida) {
-        const osc = ctx.createOscillator();
-        const ganancia = ctx.createGain();
-        osc.type = "triangle";
-        osc.frequency.setValueAtTime(c.f1, ahora + c.t);
-        osc.frequency.exponentialRampToValueAtTime(c.f2, ahora + c.t + c.dur);
-
-        ganancia.gain.setValueAtTime(0.0001, ahora + c.t);
-        ganancia.gain.exponentialRampToValueAtTime(c.gain, ahora + c.t + 0.015);
-        ganancia.gain.exponentialRampToValueAtTime(0.0001, ahora + c.t + c.dur);
-
-        osc.connect(ganancia);
-        ganancia.connect(filtro);
-        osc.start(ahora + c.t);
-        osc.stop(ahora + c.t + c.dur + 0.02);
-      }
+      const eleccion = elegirAleatorioSinRepetir(SONIDOS_PERDER_DINERO, ultimoIndicePerder);
+      ultimoIndicePerder = eleccion.indice;
+      ruta = eleccion.ruta;
     }
 
-    window.setTimeout(() => {
-      void ctx.close().catch(() => undefined);
-    }, 560);
+    const audio = new Audio(ruta);
+    audio.volume = 0.75;
+    void audio.play().catch(() => undefined);
   } catch {
     // Silencioso si el navegador bloquea el audio.
   }

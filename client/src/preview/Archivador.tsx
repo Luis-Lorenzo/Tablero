@@ -944,12 +944,21 @@ export function Archivador({
                         title={`Previsualizar ${archivo.nombre}`}
                       >
                         <div className="archivador-archivo-cabecera">
-                          <span
-                            className={`ficha-doc-hoja mini ${formato.clase}`}
-                            style={{ "--doc-color": formato.color } as CSSProperties}
-                          >
-                            {formato.codigo}
-                          </span>
+                          {formato.clase === "audio" ? (
+                            <img
+                              src="/vinilo-audio.png"
+                              alt="Audio"
+                              className="ficha-doc-vinilo mini"
+                              draggable={false}
+                            />
+                          ) : (
+                            <span
+                              className={`ficha-doc-hoja mini ${formato.clase}`}
+                              style={{ "--doc-color": formato.color } as CSSProperties}
+                            >
+                              {formato.codigo}
+                            </span>
+                          )}
                           <span className={`archivador-tipo-badge ${formato.clase}`}>
                             {formato.codigo}
                           </span>

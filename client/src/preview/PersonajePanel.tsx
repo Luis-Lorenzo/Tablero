@@ -1,8 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { CSSProperties, ChangeEvent, FormEvent } from "react";
-import { ArrowLeft, FileText, Plus, Upload, User, X } from "lucide-react";
+import { ArrowLeft, FileText, Pencil, Plus, Trash2, Upload, User, X } from "lucide-react";
 import { archivosApi } from "../api/archivos.api";
-import type { PersonajeJugadorMesa, PublicArchivo } from "../api/types";
+import type {
+  PersonajeJugadorMesa,
+  PersonajeNotaTablero,
+  PublicArchivo
+} from "../api/types";
 import { describeError } from "../presentation/errorMessages";
 import { VisorArchivo } from "../presentation/components/VisorArchivo";
 import type { ArchivoParaVisor } from "../presentation/components/VisorArchivo";
@@ -16,6 +20,7 @@ export type ActualizacionPersonaje = {
   fichaNombre?: string | null;
   pdfs?: { archivoId: string; nombre: string }[];
   notas?: string;
+  notasTablero?: PersonajeNotaTablero[];
 };
 
 export interface PersonajePanelProps {
@@ -42,8 +47,39 @@ const PERSONAJE_VACIO: PersonajeJugadorMesa = {
   fichaArchivoId: null,
   fichaNombre: null,
   pdfs: [],
-  notas: ""
+  notas: "",
+  notasTablero: []
 };
+
+const ICONOS_NOTA_PJ = [
+  "🏠",
+  "⚔️",
+  "🛡️",
+  "✨",
+  "📜",
+  "🧪",
+  "💰",
+  "🗺️",
+  "👥",
+  "🐾",
+  "🔑",
+  "📝",
+  "👑",
+  "🔥",
+  "🎒",
+  "📖"
+] as const;
+
+const COLORES_NOTA_PJ = [
+  "#e8c56a",
+  "#6fb7ff",
+  "#96fbc7",
+  "#f4978e",
+  "#c792ea",
+  "#ffb86c",
+  "#80cbc4",
+  "#f7ffae"
+] as const;
 
 export function inferirVistaPorNombre(nombre: string): string {
   const lower = nombre.toLowerCase();
@@ -52,6 +88,19 @@ export function inferirVistaPorNombre(nombre: string): string {
   if (lower.endsWith(".docx")) return "docx";
   if (lower.endsWith(".doc")) return "doc";
   return "texto";
+}
+
+const SEP_NOTAS_RAPIDAS = "\n<!--pj-nota-2-->\n";
+
+function dividirNotasRapidas(texto: string): [string, string] {
+  const idx = texto.indexOf(SEP_NOTAS_RAPIDAS);
+  if (idx === -1) return [texto, ""];
+  return [texto.slice(0, idx), texto.slice(idx + SEP_NOTAS_RAPIDAS.length)];
+}
+
+function unirNotasRapidas(l1: string, l2: string): string {
+  if (!l2) return l1;
+  return `${l1}${SEP_NOTAS_RAPIDAS}${l2}`;
 }
 
 export function PersonajePanel({
@@ -84,6 +133,15 @@ export function PersonajePanel({
   );
   const [notasLocal, setNotasLocal] = useState(personaje?.notas ?? "");
   const [apodoLocal, setApodoLocal] = useState(apodoActual);
+  const [notaModal, setNotaModal] = useState<{
+    id: string | null;
+    titulo: string;
+    texto: string;
+    icono: string;
+    color: string;
+    editandoMeta: boolean;
+  } | null>(null);
+  const [notaRapida1, notaRapida2] = dividirNotasRapidas(notasLocal);
   const [archivoParaRecortar, setArchivoParaRecortar] = useState<File | null>(
     null
   );
@@ -183,7 +241,8 @@ export function PersonajePanel({
       ...prev,
       ...datos,
       pdfs: datos.pdfs ?? prev.pdfs,
-      notas: datos.notas ?? prev.notas
+      notas: datos.notas ?? prev.notas,
+      notasTablero: datos.notasTablero ?? prev.notasTablero ?? []
     }));
     if (!onActualizarPersonaje) return;
     setGuardandoPj(true);
@@ -537,12 +596,21 @@ export function PersonajePanel({
                     }
                     title="Abrir ficha de personaje"
                   >
-                    <span
-                      className={`ficha-doc-hoja mini ${formatoFicha.clase}`}
-                      style={{ "--doc-color": formatoFicha.color } as CSSProperties}
-                    >
-                      {formatoFicha.codigo}
-                    </span>
+                    {formatoFicha.clase === "audio" ? (
+                      <img
+                        src="/vinilo-audio.png"
+                        alt="Audio"
+                        className="ficha-doc-vinilo mini"
+                        draggable={false}
+                      />
+                    ) : (
+                      <span
+                        className={`ficha-doc-hoja mini ${formatoFicha.clase}`}
+                        style={{ "--doc-color": formatoFicha.color } as CSSProperties}
+                      >
+                        {formatoFicha.codigo}
+                      </span>
+                    )}
                     <span className="archivador-pj-ficha-info">
                       <span className="archivador-pj-ficha-nombre">
                         {pjLocal.fichaNombre ??
@@ -655,17 +723,33 @@ export function PersonajePanel({
           </div>
 
           <div className="archivador-pj-notas-bloque">
-            <label className="archivador-pj-etiqueta">
-              Notas del personaje (privadas)
+            <span className="archivador-pj-etiqueta">
+              Notas rápidas
+            </span>
+            <div className="pj-notas-rapidas-lista">
               <textarea
-                className="archivador-pj-notas"
-                rows={3}
-                value={notasLocal}
-                placeholder="Rasgos, objetivos, recordatorios privados…"
-                onChange={evento => setNotasLocal(evento.target.value)}
+                className="archivador-pj-notas pj-nota-rapida-cuadro"
+                rows={4}
+                value={notaRapida1}
+                placeholder="Rasgos, objetivos, estado…"
+                aria-label="Nota rápida 1"
+                onChange={evento =>
+                  setNotasLocal(unirNotasRapidas(evento.target.value, notaRapida2))
+                }
                 onBlur={() => void guardarNotasSiCambiaron()}
               />
-            </label>
+              <textarea
+                className="archivador-pj-notas pj-nota-rapida-cuadro"
+                rows={4}
+                value={notaRapida2}
+                placeholder="Recordatorios, pistas rápidas…"
+                aria-label="Nota rápida 2"
+                onChange={evento =>
+                  setNotasLocal(unirNotasRapidas(notaRapida1, evento.target.value))
+                }
+                onBlur={() => void guardarNotasSiCambiaron()}
+              />
+            </div>
             {notasLocal !== pjLocal.notas && (
               <button
                 type="button"
@@ -676,6 +760,61 @@ export function PersonajePanel({
                 Guardar notas
               </button>
             )}
+          </div>
+
+          <div className="pj-tablero-notas-bloque">
+            <span className="archivador-pj-etiqueta">
+              Tablero de notas
+            </span>
+            <div className="pj-tablero-notas-grid">
+              {(pjLocal.notasTablero ?? []).map(nota => (
+                <button
+                  key={nota.id}
+                  type="button"
+                  className="pj-nota-cuadro"
+                  style={
+                    {
+                      "--pj-nota-color": nota.color
+                    } as CSSProperties
+                  }
+                  onClick={() =>
+                    setNotaModal({
+                      id: nota.id,
+                      titulo: nota.titulo,
+                      texto: nota.texto,
+                      icono: nota.icono,
+                      color: nota.color,
+                      editandoMeta: false
+                    })
+                  }
+                  title={`Abrir nota: ${nota.titulo}`}
+                >
+                  <span className="pj-nota-cuadro-icono" aria-hidden="true">
+                    {nota.icono}
+                  </span>
+                  <span className="pj-nota-cuadro-titulo">{nota.titulo}</span>
+                </button>
+              ))}
+
+              <button
+                type="button"
+                className="pj-nota-cuadro pj-nota-cuadro-nueva"
+                onClick={() =>
+                  setNotaModal({
+                    id: null,
+                    titulo: "",
+                    texto: "",
+                    icono: ICONOS_NOTA_PJ[0],
+                    color: COLORES_NOTA_PJ[0],
+                    editandoMeta: true
+                  })
+                }
+                title="Crear nueva nota privada"
+              >
+                <Plus size={22} aria-hidden="true" />
+                <span className="pj-nota-cuadro-titulo">Nueva nota</span>
+              </button>
+            </div>
           </div>
           </section>
 
@@ -701,6 +840,187 @@ export function PersonajePanel({
           </div>
         </div>
       </div>
+
+      {notaModal && (
+        <div
+          className="pj-nota-modal-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-label={notaModal.id ? "Editar nota privada" : "Nueva nota privada"}
+          onClick={evento => {
+            if (evento.target === evento.currentTarget) setNotaModal(null);
+          }}
+        >
+          <div
+            className="pj-nota-modal"
+            style={{ "--pj-nota-color": notaModal.color } as CSSProperties}
+          >
+            <div className="pj-nota-modal-cabecera">
+              <h3>
+                <span aria-hidden="true">{notaModal.icono}</span>{" "}
+                {notaModal.id
+                  ? notaModal.titulo || "Nota privada"
+                  : "Nueva nota privada"}
+              </h3>
+              <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
+                {notaModal.id && (
+                  <button
+                    type="button"
+                    className={`pj-nota-lapiz-btn${notaModal.editandoMeta ? " activo" : ""}`}
+                    onClick={() =>
+                      setNotaModal(prev =>
+                        prev ? { ...prev, editandoMeta: !prev.editandoMeta } : null
+                      )
+                    }
+                    title="Cambiar título, icono o color"
+                    aria-label="Cambiar título, icono o color"
+                  >
+                    <Pencil size={14} aria-hidden="true" />
+                  </button>
+                )}
+                <button
+                  type="button"
+                  className="archivador-pj-ficha-quitar"
+                  onClick={() => setNotaModal(null)}
+                  aria-label="Cerrar"
+                >
+                  <X size={15} aria-hidden="true" />
+                </button>
+              </div>
+            </div>
+
+            {notaModal.editandoMeta && (
+              <>
+                <label className="archivador-pj-etiqueta">
+                  Título
+                  <input
+                    type="text"
+                    className="archivador-pj-select"
+                    maxLength={60}
+                    value={notaModal.titulo}
+                    placeholder="Ej. Casa, Armas, Pistas, Contactos…"
+                    onChange={e =>
+                      setNotaModal(prev => (prev ? { ...prev, titulo: e.target.value } : null))
+                    }
+                    autoFocus={!notaModal.id}
+                    style={{ width: "100%", marginTop: "6px" }}
+                  />
+                </label>
+
+                <div className="pj-nota-selector-grupo">
+                  <span className="archivador-pj-etiqueta">Icono</span>
+                  <div className="pj-nota-iconos-grid">
+                    {ICONOS_NOTA_PJ.map(ic => (
+                      <button
+                        key={ic}
+                        type="button"
+                        className={`pj-nota-icono-btn${notaModal.icono === ic ? " activo" : ""}`}
+                        onClick={() =>
+                          setNotaModal(prev => (prev ? { ...prev, icono: ic } : null))
+                        }
+                        aria-label={`Elegir icono ${ic}`}
+                      >
+                        {ic}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="pj-nota-selector-grupo">
+                  <span className="archivador-pj-etiqueta">Color</span>
+                  <div className="pj-nota-colores-fila">
+                    {COLORES_NOTA_PJ.map(col => (
+                      <button
+                        key={col}
+                        type="button"
+                        className={`pj-nota-color-btn${notaModal.color === col ? " activo" : ""}`}
+                        style={{ background: col }}
+                        onClick={() =>
+                          setNotaModal(prev => (prev ? { ...prev, color: col } : null))
+                        }
+                        aria-label={`Elegir color ${col}`}
+                      />
+                    ))}
+                  </div>
+                </div>
+              </>
+            )}
+
+            <label className="archivador-pj-etiqueta">
+              {notaModal.editandoMeta ? "Contenido" : ""}
+              <textarea
+                className="archivador-pj-notas"
+                rows={notaModal.editandoMeta ? 5 : 9}
+                value={notaModal.texto}
+                placeholder="Escribe aquí tus notas privadas…"
+                onChange={e =>
+                  setNotaModal(prev => (prev ? { ...prev, texto: e.target.value } : null))
+                }
+                autoFocus={Boolean(notaModal.id && !notaModal.editandoMeta)}
+                style={{ width: "100%", marginTop: notaModal.editandoMeta ? "6px" : "0" }}
+              />
+            </label>
+
+            <div className="pj-nota-modal-acciones">
+              {notaModal.id && (
+                <button
+                  type="button"
+                  className="pj-nota-btn-borrar"
+                  disabled={guardandoPj}
+                  onClick={() => {
+                    const idBorrar = notaModal.id;
+                    const siguientes = (pjLocal.notasTablero ?? []).filter(
+                      n => n.id !== idBorrar
+                    );
+                    setNotaModal(null);
+                    void guardarPersonaje({ notasTablero: siguientes });
+                  }}
+                >
+                  <Trash2 size={14} aria-hidden="true" />
+                  <span>Eliminar</span>
+                </button>
+              )}
+              <div style={{ marginLeft: "auto", display: "flex", gap: "8px" }}>
+                <button
+                  type="button"
+                  className="archivador-pj-notas-btn"
+                  onClick={() => setNotaModal(null)}
+                >
+                  Cancelar
+                </button>
+                <button
+                  type="button"
+                  className="archivador-pj-subir-btn"
+                  disabled={guardandoPj || !notaModal.titulo.trim()}
+                  onClick={() => {
+                    const tituloLimpio = notaModal.titulo.trim();
+                    if (!tituloLimpio) return;
+                    const listaActual = pjLocal.notasTablero ?? [];
+                    const nuevaNota: PersonajeNotaTablero = {
+                      id:
+                        notaModal.id ??
+                        (typeof crypto !== "undefined" && "randomUUID" in crypto
+                          ? crypto.randomUUID()
+                          : `pj-nota-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`),
+                      titulo: tituloLimpio,
+                      texto: notaModal.texto,
+                      icono: notaModal.icono,
+                      color: notaModal.color
+                    };
+                    const siguientes = notaModal.id
+                      ? listaActual.map(n => (n.id === notaModal.id ? nuevaNota : n))
+                      : [...listaActual, nuevaNota];
+                    setNotaModal(null);
+                    void guardarPersonaje({ notasTablero: siguientes });
+                  }}
+                >
+                  Guardar
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
 
       {visor && (
         <DocumentoVisorModal

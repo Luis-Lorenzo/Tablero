@@ -212,8 +212,8 @@ export function guardarDocumentosMesa(
 }
 
 export function infoFormatoArchivo(vista: string): {
-  codigo: "PDF" | "DOC" | "IMG" | "TXT";
-  clase: "pdf" | "doc" | "img" | "txt";
+  codigo: "PDF" | "DOC" | "IMG" | "TXT" | "AUDIO";
+  clase: "pdf" | "doc" | "img" | "txt" | "audio";
   color: string;
 } {
   switch (vista) {
@@ -223,6 +223,8 @@ export function infoFormatoArchivo(vista: string): {
       return { codigo: "DOC", clase: "doc", color: "#2b6cb0" };
     case "imagen":
       return { codigo: "IMG", clase: "img", color: "#2f9e6f" };
+    case "audio":
+      return { codigo: "AUDIO", clase: "audio", color: "#9b7cff" };
     default:
       return { codigo: "TXT", clase: "txt", color: "#64748b" };
   }

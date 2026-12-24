@@ -3,8 +3,10 @@ import { Archivador, ProyeccionMasterModal } from "./Archivador";
 import { HudSalaCompartido } from "./HudSalaCompartido";
 import { Lobby } from "./Lobby";
 import { Mapa } from "./Mapa";
+import { PersonajePanel, type ActualizacionPersonaje } from "./PersonajePanel";
 import { Pizarra } from "./Pizarra";
 import { Sala } from "./Sala";
+import type { PersonajeJugadorMesa } from "../api/types";
 import {
   cargarCalibracion,
   cargarDocumentosPizarra,
@@ -29,7 +31,7 @@ import {
   crearElementoDesdeArchivo,
   nuevoIdElemento
 } from "./compartir";
-import { reproducirSonidoNotificacion } from "./sonido";
+import { reproducirSonidoMonedas, reproducirSonidoNotificacion } from "./sonido";
 import type {
   Calibracion,
   DivisaConfig,
@@ -135,20 +137,55 @@ function cargarEstadoMapaPreview(): EstadoMapaCompartido {
   }
 }
 
-/** Permite abrir directamente una fase: `?preview=1&fase=sala`. */
-function faseInicial(): FasePreview {
+/** Permite abrir directamente una fase: `?preview=1&fase=sala` o `fase=personaje`. */
+function faseInicial(): FasePreview | "personaje" {
   const valor = new URLSearchParams(window.location.search).get("fase");
   return valor === "sala" ||
     valor === "pizarra" ||
     valor === "mapa" ||
-    valor === "archivador"
+    valor === "archivador" ||
+    valor === "personaje"
     ? valor
     : "lobby";
 }
 
+function esRolJugadorPreview(): boolean {
+  const rol = new URLSearchParams(window.location.search).get("rol");
+  return rol === "jugador";
+}
+
 export default function PreviewApp() {
-  const [fase, setFase] = useState<FasePreview>(faseInicial);
+  const [fase, setFase] = useState<FasePreview | "personaje">(faseInicial);
+  const esMasterPreview = !esRolJugadorPreview();
   const [jugadores, setJugadores] = useState<JugadorPreview[]>(cargarJugadores);
+  const jugadorActualPreview =
+    jugadores.find(j => j.activo && j.id !== "master") ?? jugadores[0];
+  const miUsuarioIdPreview = esMasterPreview
+    ? "master"
+    : (jugadorActualPreview?.usuarioId ?? jugadorActualPreview?.id ?? "jugador-1");
+  const yoAsientoIdPreview = esMasterPreview
+    ? "master"
+    : (jugadorActualPreview?.id ?? "jugador-1");
+  const nombreJugadorPreview = esMasterPreview
+    ? "Máster"
+    : (jugadorActualPreview?.nombre ?? "Aria");
+  const colorJugadorPreview = esMasterPreview
+    ? "#e8c56a"
+    : (jugadorActualPreview?.color ?? "#6fb7ff");
+  const [personajePreview, setPersonajePreview] = useState<PersonajeJugadorMesa>({
+    retratoArchivoId: null,
+    fichaArchivoId: null,
+    fichaNombre: null,
+    pdfs: [],
+    notas: ""
+  });
+  const [apodoPreview, setApodoPreview] = useState<string>(
+    jugadorActualPreview?.apodo ?? ""
+  );
+  const [divisaAsientoPreview, setDivisaAsientoPreview] = useState<
+    Record<string, { id: string; delta: number }>
+  >({});
+  const timersDivisaPreviewRef = useRef<Record<string, number>>({});
   const [calibracion, setCalibracion] = useState<Calibracion>(cargarCalibracion);
   const [posits, setPosits] = useState<PositPreview[]>(cargarPosits);
   const [elementosMesa, setElementosMesa] = useState<ElementoMesa[]>(() => [
@@ -620,12 +657,33 @@ export default function PreviewApp() {
   }, []);
 
   const cambiarDivisaPreview = useCallback(
-    (nuevo: number, _delta: number, divisaId?: string) => {
+    (nuevo: number, delta: number, divisaId?: string) => {
       const idDivisa = divisaId ?? divisasConfig[0]?.id ?? "principal";
       const limpia = Math.max(0, Math.trunc(nuevo));
       setDivisasSaldos(prev => ({ ...prev, [idDivisa]: limpia }));
+
+      if (delta !== 0) {
+        reproducirSonidoMonedas(delta);
+        const asientoId = yoAsientoIdPreview;
+        const prevTimer = timersDivisaPreviewRef.current[asientoId];
+        if (prevTimer !== undefined) window.clearTimeout(prevTimer);
+        const idDelta = `${Date.now()}-${Math.random()}`;
+        setDivisaAsientoPreview(prev => ({
+          ...prev,
+          [asientoId]: { id: idDelta, delta }
+        }));
+        timersDivisaPreviewRef.current[asientoId] = window.setTimeout(() => {
+          setDivisaAsientoPreview(prev => {
+            if (prev[asientoId]?.id !== idDelta) return prev;
+            const copia = { ...prev };
+            delete copia[asientoId];
+            return copia;
+          });
+          delete timersDivisaPreviewRef.current[asientoId];
+        }, 3200);
+      }
     },
-    [divisasConfig]
+    [divisasConfig, yoAsientoIdPreview]
   );
 
   const compartirATodosPreview = useCallback(
@@ -766,14 +824,35 @@ export default function PreviewApp() {
           archivadorOrigenRef.current = "pizarra";
           setFase("archivador");
         }}
-        esMaster
-        miUsuarioId="master"
-        colorJugador="#e8c56a"
-        nombreJugador="Máster"
+        esMaster={esMasterPreview}
+        miUsuarioId={miUsuarioIdPreview}
+        colorJugador={colorJugadorPreview}
+        nombreJugador={nombreJugadorPreview}
         imagenEscena={imagenEscena}
         imagenProyectada={imagenProyectada}
         onCambiarEscena={setImagenEscena}
         onProyectarImagen={proyectar}
+      />
+    );
+  } else if (fase === "personaje") {
+    contenido = (
+      <PersonajePanel
+        onVolver={volverASala}
+        personaje={personajePreview}
+        onActualizarPersonaje={(datos: ActualizacionPersonaje) => {
+          setPersonajePreview(prev => ({
+            ...prev,
+            ...datos
+          }));
+        }}
+        apodoActual={apodoPreview}
+        onActualizarApodo={nuevoApodo => {
+          setApodoPreview(nuevoApodo);
+          cambiarApodoPreview(nuevoApodo);
+        }}
+        colorJugador={colorJugadorPreview}
+        nombreJugador={nombreJugadorPreview}
+        archivosDisponibles={ARCHIVOS_PREVIEW_INICIALES}
       />
     );
   } else if (fase === "mapa") {
@@ -781,10 +860,10 @@ export default function PreviewApp() {
       <>
         <Mapa
           onVolver={volverASala}
-          esMaster
-          miUsuarioId="master"
-          colorJugador="#e8c56a"
-          nombreJugador="Máster"
+          esMaster={esMasterPreview}
+          miUsuarioId={miUsuarioIdPreview}
+          colorJugador={colorJugadorPreview}
+          nombreJugador={nombreJugadorPreview}
           jugadores={jugadores}
           estadoMapa={estadoMapa}
           onCambiarFondoYRejilla={cambiarFondoYRejillaPreview}
@@ -805,10 +884,10 @@ export default function PreviewApp() {
         />
         <HudSalaCompartido
           jugadores={jugadores}
-          esMaster
-          miUsuarioId="master"
+          esMaster={esMasterPreview}
+          miUsuarioId={miUsuarioIdPreview}
           hostName="Máster"
-          yoAsientoId="master"
+          yoAsientoId={yoAsientoIdPreview}
           divisasConfig={divisasConfig}
           divisasSaldos={divisasSaldos}
           onGuardarDivisasConfig={guardarDivisasConfigPreview}
@@ -837,7 +916,7 @@ export default function PreviewApp() {
         elementosMesa={elementosMesa}
         onElementosMesa={setElementosMesa}
         onVolver={() => setFase(archivadorOrigenRef.current)}
-        esMaster
+        esMaster={esMasterPreview}
         imagenEscena={imagenEscena}
         imagenProyectada={imagenProyectada}
         onCambiarEscena={setImagenEscena}
@@ -856,18 +935,21 @@ export default function PreviewApp() {
           archivadorOrigenRef.current = "sala";
           setFase("archivador");
         }}
+        onAbrirPersonaje={
+          !esMasterPreview ? () => setFase("personaje") : undefined
+        }
         onVolver={() => setFase("lobby")}
-        esMaster
-        miUsuarioId="master"
-        colorJugador="#e8c56a"
-        nombreJugador="Máster"
+        esMaster={esMasterPreview}
+        miUsuarioId={miUsuarioIdPreview}
+        colorJugador={colorJugadorPreview}
+        nombreJugador={nombreJugadorPreview}
         imagenEscena={imagenEscena}
         imagenProyectada={imagenProyectada}
         onCambiarEscena={setImagenEscena}
         onProyectarImagen={proyectar}
         proyeccionOculta={proyeccionOculta}
         onReabrirProyeccion={() => setProyeccionOcultadaId(null)}
-        yoAsientoId="master"
+        yoAsientoId={yoAsientoIdPreview}
         posits={posits}
         elementosMesa={elementosMesa}
         onElementosMesa={setElementosMesa}
@@ -883,6 +965,7 @@ export default function PreviewApp() {
         onSimularRecepcion={simularRecepcion}
         divisasConfig={divisasConfig}
         divisasSaldos={divisasSaldos}
+        divisaAsiento={divisaAsientoPreview}
         onGuardarDivisasConfig={guardarDivisasConfigPreview}
         onCambiarDivisa={cambiarDivisaPreview}
         onCompartirATodos={compartirATodosPreview}

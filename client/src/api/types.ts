@@ -27,12 +27,21 @@ export interface PersonajePdfMeta {
   nombre: string;
 }
 
+export interface PersonajeNotaTablero {
+  id: string;
+  titulo: string;
+  texto: string;
+  icono: string;
+  color: string;
+}
+
 export interface PersonajeJugadorMesa {
   retratoArchivoId: string | null;
   fichaArchivoId: string | null;
   fichaNombre: string | null;
   pdfs: PersonajePdfMeta[];
   notas: string;
+  notasTablero?: PersonajeNotaTablero[];
 }
 
 export interface ImagenMaster {

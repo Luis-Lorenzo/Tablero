@@ -15772,3 +15772,266 @@ html.modo-claro .mapa-iniciativa-token-btn:disabled {
   color: #7A6B8E;
   opacity: 0.68;
 }
+
+
+/* --- Tablero de notas privadas en Personaje (PJ) --- */
+.pj-tablero-notas-bloque {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px dashed rgba(232, 197, 106, 0.22);
+}
+
+.pj-tablero-notas-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 10px;
+}
+
+.pj-nota-cuadro {
+  aspect-ratio: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 8px;
+  border-radius: 12px;
+  border: 1.5px solid var(--pj-nota-color, #e8c56a);
+  background: color-mix(in srgb, var(--pj-nota-color, #e8c56a) 16%, rgba(20, 15, 32, 0.92));
+  color: #f4efe6;
+  cursor: pointer;
+  text-align: center;
+  transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
+}
+
+.pj-nota-cuadro:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+}
+
+.pj-nota-cuadro-icono {
+  font-size: 1.65rem;
+  line-height: 1;
+}
+
+.pj-nota-cuadro-titulo {
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.2;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  word-break: break-word;
+}
+
+.pj-nota-cuadro-nueva {
+  border: 1.5px dashed rgba(170, 174, 188, 0.45);
+  background: rgba(130, 134, 148, 0.14);
+  color: rgba(215, 218, 228, 0.86);
+}
+
+.pj-nota-cuadro-nueva:hover {
+  border-color: rgba(220, 224, 236, 0.78);
+  background: rgba(130, 134, 148, 0.24);
+  color: #ffffff;
+}
+
+.pj-nota-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  background: rgba(8, 6, 14, 0.72);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.pj-nota-modal {
+  width: min(480px, 100%);
+  max-height: 90vh;
+  overflow-y: auto;
+  background: #171226;
+  border: 1.5px solid var(--pj-nota-color, #e8c56a);
+  border-radius: 16px;
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.55);
+}
+
+.pj-nota-modal-cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.pj-nota-modal-cabecera h3 {
+  margin: 0;
+  font-size: 1.05rem;
+  color: var(--pj-nota-color, #e8c56a);
+}
+
+.pj-nota-selector-grupo {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.pj-nota-iconos-grid {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 6px;
+}
+
+.pj-nota-icono-btn {
+  height: 34px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.04);
+  font-size: 1.1rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pj-nota-icono-btn.activo {
+  border-color: var(--pj-nota-color, #e8c56a);
+  background: color-mix(in srgb, var(--pj-nota-color, #e8c56a) 26%, transparent);
+}
+
+.pj-nota-colores-fila {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pj-nota-color-btn {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  cursor: pointer;
+  transition: transform 0.12s ease;
+}
+
+.pj-nota-color-btn.activo {
+  border-color: #ffffff;
+  transform: scale(1.14);
+  box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.45);
+}
+
+.pj-nota-modal-acciones {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.pj-nota-btn-borrar {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(244, 114, 114, 0.45);
+  background: rgba(244, 114, 114, 0.12);
+  color: #fca5a5;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.pj-nota-btn-borrar:hover {
+  background: rgba(244, 114, 114, 0.24);
+}
+
+/* --- Disco de vinilo para archivos de audio/música --- */
+.ficha-doc-hoja-vinilo {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+}
+
+.ficha-doc-vinilo {
+  width: 100%;
+  height: 100%;
+  max-width: 58px;
+  max-height: 58px;
+  object-fit: contain;
+  display: block;
+  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.45));
+}
+
+.ficha-doc-vinilo.mini {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+}
+
+html.modo-claro .pj-nota-cuadro {
+  color: #2a1f3d;
+  background: color-mix(in srgb, var(--pj-nota-color, #e8c56a) 26%, #ffffff);
+}
+
+html.modo-claro .pj-nota-cuadro-nueva {
+  background: rgba(120, 120, 134, 0.12);
+  border-color: rgba(100, 100, 118, 0.45);
+  color: #555168;
+}
+
+html.modo-claro .pj-nota-modal {
+  background: #fffdf8;
+  color: #2a1f3d;
+}
+
+
+.pj-notas-rapidas-lista {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.pj-nota-rapida-cuadro {
+  width: 100%;
+  min-height: 112px;
+  resize: vertical;
+  border-radius: 10px;
+}
+
+.pj-nota-lapiz-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.06);
+  color: #e6dfd5;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.pj-nota-lapiz-btn:hover,
+.pj-nota-lapiz-btn.activo {
+  border-color: var(--pj-nota-color, #e8c56a);
+  background: color-mix(in srgb, var(--pj-nota-color, #e8c56a) 22%, transparent);
+  color: var(--pj-nota-color, #e8c56a);
+}
+
+html.modo-claro .pj-nota-lapiz-btn {
+  border-color: rgba(42, 31, 61, 0.22);
+  background: rgba(42, 31, 61, 0.06);
+  color: #2a1f3d;
+}

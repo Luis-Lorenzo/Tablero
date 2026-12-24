@@ -68,7 +68,10 @@ const EXTENSIONES_A_MIME: Record<string, string> = {
   ".txt": "text/plain",
   ".md": "text/markdown",
   ".json": "application/json",
-  ".csv": "text/csv"
+  ".csv": "text/csv",
+  ".mp3": "audio/mpeg",
+  ".ogg": "audio/ogg",
+  ".wav": "audio/wav"
 };
 
 /**

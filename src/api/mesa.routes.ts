@@ -11,6 +11,7 @@ import {
   personajeVacio,
   resolverDivisasConfig,
   sanitizarMusicaAmbiente,
+  sanitizarPersonajeNotasTablero,
   sanitizarPersonajePdfs,
   type Mesa,
   type PersonajeJugadorMesa
@@ -422,6 +423,45 @@ export function createMesaRouter(context: AppContext, requireAuth: RequestHandle
           String(req.params.id),
           String(req.params.transferenciaId)
         );
+
+        if (
+          resultado.tipo === "objeto" &&
+          resultado.objeto.idOrigen &&
+          context.mesaEstadoRepository
+        ) {
+          const mesaId = String(req.params.id);
+          const emisorId = resultado.transferencia.emisorId;
+          const idOrigen = resultado.objeto.idOrigen;
+          const cant = Math.max(1, resultado.objeto.cantidad ?? 1);
+          try {
+            if (context.mesaEstadoRepository.getEstadoCompleto) {
+              const estadoEmisor = await context.mesaEstadoRepository.getEstadoCompleto(
+                mesaId,
+                emisorId
+              );
+              const nuevaMochila = estadoEmisor.mochila.flatMap(item => {
+                if (item.id !== idOrigen) return [item];
+                const restante = item.cantidad - cant;
+                return restante > 0 ? [{ ...item, cantidad: restante }] : [];
+              });
+              const nuevosElementos = estadoEmisor.elementos.flatMap(el => {
+                if (el.id !== idOrigen || el.tipo !== "objeto") return [el];
+                const actual =
+                  typeof el.cantidad === "number" && Number.isFinite(el.cantidad)
+                    ? el.cantidad
+                    : 1;
+                const restante = actual - cant;
+                return restante > 0 ? [{ ...el, cantidad: restante }] : [];
+              });
+              if (context.mesaEstadoRepository.saveMochila) {
+                await context.mesaEstadoRepository.saveMochila(mesaId, emisorId, nuevaMochila);
+              }
+              await context.mesaEstadoRepository.saveElementos(mesaId, emisorId, nuevosElementos);
+            }
+          } catch {
+            // No bloquear la aceptación si falla el descuento auxiliar en el estado del emisor.
+          }
+        }
 
         context.mesasNotifier.notificarUsuario(resultado.transferencia.emisorId, {
           type: "transferencia:resuelta",
@@ -882,6 +922,13 @@ export function createMesaRouter(context: AppContext, requireAuth: RequestHandle
           throw errors.invalidRequest();
         }
         patch.notas = body.notas.slice(0, 20_000);
+      }
+
+      if ("notasTablero" in body) {
+        if (!Array.isArray(body.notasTablero)) {
+          throw errors.invalidRequest();
+        }
+        patch.notasTablero = sanitizarPersonajeNotasTablero(body.notasTablero);
       }
 
       const actualizado = context.mesaRepository.savePersonaje

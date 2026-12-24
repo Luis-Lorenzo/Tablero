@@ -60,28 +60,61 @@ function ejecutarConContexto(fn: (ctx: AudioContext) => void): void {
   fn(ctx);
 }
 
+const SONIDOS_DADO_NORMAL = [
+  "/sonidos/dados/dado-1.mp3",
+  "/sonidos/dados/dado-2.mp3",
+  "/sonidos/dados/dado-3.mp3",
+  "/sonidos/dados/dado-4.mp3",
+  "/sonidos/dados/dado-5.mp3"
+] as const;
+
+let ultimoIndiceDado = -1;
+
+function elegirSonidoDadoAleatorio(): string {
+  const total = SONIDOS_DADO_NORMAL.length;
+  let indice = Math.floor(Math.random() * total);
+  if (total > 1 && indice === ultimoIndiceDado) {
+    indice = (indice + 1 + Math.floor(Math.random() * (total - 1))) % total;
+  }
+  ultimoIndiceDado = indice;
+  return SONIDOS_DADO_NORMAL[indice];
+}
+
+function reproducirSonidoRollSintetizado(): void {
+  ejecutarConContexto(ctx => {
+    const ahora = ctx.currentTime;
+    const golpes = [
+      { t: 0, freq: 290, dur: 0.045, vol: 0.07 },
+      { t: 0.055, freq: 380, dur: 0.04, vol: 0.065 },
+      { t: 0.11, freq: 250, dur: 0.045, vol: 0.06 },
+      { t: 0.165, freq: 440, dur: 0.038, vol: 0.055 },
+      { t: 0.225, freq: 320, dur: 0.045, vol: 0.045 },
+      { t: 0.29, freq: 265, dur: 0.055, vol: 0.035 }
+    ];
+
+    golpes.forEach(g => {
+      tocarNota(ctx, g.freq, ahora + g.t, g.dur, "triangle", g.vol);
+    });
+  });
+}
+
 /**
- * Reproduce un efecto breve de dados rodando sobre la mesa (Web Audio API)
- * pensado para las tiradas rápidas.
+ * Reproduce aleatoriamente uno de los sonidos reales de dados rodando
+ * (`client/public/sonidos/dados/dado-1..5.mp3`), con respaldo Web Audio API
+ * si el navegador bloquea o no puede cargar el MP3.
  */
 export function reproducirSonidoRoll(): void {
   if (estaSonidoSilenciado()) return;
   try {
-    ejecutarConContexto(ctx => {
-      const ahora = ctx.currentTime;
-      const golpes = [
-        { t: 0, freq: 290, dur: 0.045, vol: 0.07 },
-        { t: 0.055, freq: 380, dur: 0.04, vol: 0.065 },
-        { t: 0.11, freq: 250, dur: 0.045, vol: 0.06 },
-        { t: 0.165, freq: 440, dur: 0.038, vol: 0.055 },
-        { t: 0.225, freq: 320, dur: 0.045, vol: 0.045 },
-        { t: 0.29, freq: 265, dur: 0.055, vol: 0.035 }
-      ];
-
-      golpes.forEach(g => {
-        tocarNota(ctx, g.freq, ahora + g.t, g.dur, "triangle", g.vol);
+    if (typeof Audio !== "undefined") {
+      const audio = new Audio(elegirSonidoDadoAleatorio());
+      audio.volume = 0.75;
+      void audio.play().catch(() => {
+        reproducirSonidoRollSintetizado();
       });
-    });
+      return;
+    }
+    reproducirSonidoRollSintetizado();
   } catch {
     // Sin soporte de audio o bloqueado por política del navegador: se ignora.
   }

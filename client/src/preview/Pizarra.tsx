@@ -2708,6 +2708,13 @@ export function Pizarra({
                             <span className="pizarra-sidebar-thumb">
                               <img src={imgSrc} alt={item.nombre} />
                             </span>
+                          ) : formato.clase === "audio" ? (
+                            <img
+                              src="/vinilo-audio.png"
+                              alt="Audio"
+                              className="ficha-doc-vinilo mini"
+                              draggable={false}
+                            />
                           ) : (
                             <span
                               className={`ficha-doc-hoja mini ${formato.clase}`}
@@ -3134,7 +3141,9 @@ export function Pizarra({
                       ? esImgGrandeEscena
                         ? "pizarra-ficha-imagen escena-grande"
                         : "pizarra-ficha-imagen"
-                      : `ficha-doc-hoja ${formato.clase}`
+                      : formato.clase === "audio"
+                        ? "ficha-doc-hoja audio ficha-doc-hoja-vinilo"
+                        : `ficha-doc-hoja ${formato.clase}`
                   }
                   style={
                     esImgGrandeEscena && tamImg
@@ -3176,6 +3185,13 @@ export function Pizarra({
                             }
                           : undefined
                       }
+                    />
+                  ) : formato.clase === "audio" ? (
+                    <img
+                      src="/vinilo-audio.png"
+                      alt={doc.nombre}
+                      className="ficha-doc-vinilo"
+                      draggable={false}
                     />
                   ) : (
                     <span className="ficha-doc-codigo">{formato.codigo}</span>

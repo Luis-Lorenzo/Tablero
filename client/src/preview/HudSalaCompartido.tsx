@@ -34,6 +34,7 @@ import type { PublicJugadorResumenInventario } from "../api/types";
 import { describeError } from "../presentation/errorMessages";
 import { ColorPickerPopover } from "../presentation/components/ColorPickerPopover";
 import { DocumentoVisorModal } from "./Archivador";
+import { tirarDadoCripto } from "./azar";
 import { infoFormatoArchivo, nuevoId } from "./calibracion";
 import { ChatSala } from "./ChatSala";
 import { crearElementoDesdeArchivo, nuevoIdElemento } from "./compartir";
@@ -215,7 +216,7 @@ function lanzarGruposDados(
   for (const grupo of grupos) {
     const cantidad = Math.round(limitar(grupo.cantidad, 1, 20));
     for (let i = 0; i < cantidad; i += 1) {
-      const valor = 1 + Math.floor(Math.random() * grupo.caras);
+      const valor = tirarDadoCripto(grupo.caras);
       desgloseDados.push({
         valor,
         caras: grupo.caras,
@@ -1935,7 +1936,11 @@ export function HudSalaCompartido({
 
               <button
                 type="button"
-                className={`ficha-doc-hoja ${formato.clase}`}
+                className={
+                  formato.clase === "audio"
+                    ? "ficha-doc-hoja audio ficha-doc-hoja-vinilo"
+                    : `ficha-doc-hoja ${formato.clase}`
+                }
                 title={`Abrir ${doc.nombre}`}
                 aria-label={`Abrir ${doc.nombre}`}
                 onClick={() => {
@@ -1952,7 +1957,16 @@ export function HudSalaCompartido({
                   });
                 }}
               >
-                <span className="ficha-doc-codigo">{formato.codigo}</span>
+                {formato.clase === "audio" ? (
+                  <img
+                    src="/vinilo-audio.png"
+                    alt={doc.nombre}
+                    className="ficha-doc-vinilo"
+                    draggable={false}
+                  />
+                ) : (
+                  <span className="ficha-doc-codigo">{formato.codigo}</span>
+                )}
               </button>
 
               <span className="ficha-doc-nombre" title={doc.nombre}>
