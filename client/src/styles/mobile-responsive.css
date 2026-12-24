@@ -1,0 +1,306 @@
+/* ==========================================================================
+   Capa responsive exclusiva para móvil y tablet (<= 900px y pantallas táctiles).
+   No aplica ninguna regla en escritorio (> 900px), preservando intacto el diseño PC.
+   ========================================================================== */
+
+@media (max-width: 900px) {
+  html,
+  body,
+  #root {
+    max-width: 100vw;
+    overflow-x: hidden;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  /* Altura real del viewport móvil (evita que la barra del navegador tape el HUD) */
+  .sala-page,
+  .pizarra-page,
+  .mapa-page,
+  .archivador-page,
+  .pj-page {
+    min-height: 100dvh;
+    height: 100dvh;
+    max-width: 100vw;
+  }
+
+  /* Evitar anchos fijos que desbordan pantallas estrechas */
+  .loading-card,
+  .buscador,
+  .admin-buscador,
+  .paleta-colores,
+  .apodo-propio-input,
+  .auth-logo,
+  .archivador-contenido {
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  .buscador,
+  .admin-buscador,
+  .apodo-propio-input {
+    width: 100%;
+  }
+
+  /* Cabeceras, barras de acciones y tablas con scroll táctil */
+  .card-header,
+  .recepcion-acciones,
+  .admin-controles,
+  .gestion-cabecera,
+  .gestion-pie,
+  .gestion-pie-principales {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .table-wrap {
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* Modales, popovers y paneles flotantes acotados al viewport móvil */
+  .modal-caja,
+  .cesion-popup,
+  .dados-compuesta-modal,
+  .intercambio-modal,
+  .pj-nota-modal {
+    width: min(520px, calc(100vw - 20px)) !important;
+    max-width: calc(100vw - 20px) !important;
+    max-height: 88dvh !important;
+    overflow-y: auto;
+  }
+
+  .divisa-popover,
+  .hud-enviar-popover,
+  .archivos-panel,
+  .iro-popover {
+    max-width: calc(100vw - 16px) !important;
+    max-height: 80dvh !important;
+    overflow-y: auto;
+  }
+
+  /* Visor unificado de archivos (PDF, Word, imagen, audio, texto) */
+  .visor-unificado-caja,
+  .archivo-visor-caja,
+  .archivo-visor-ventana {
+    width: calc(100vw - 12px) !important;
+    max-width: calc(100vw - 12px) !important;
+    height: 92dvh !important;
+    max-height: 92dvh !important;
+    border-radius: 12px;
+  }
+
+  .visor-unificado-cabecera,
+  .visor-barra-herramientas,
+  .archivo-visor-cabecera,
+  .archivo-visor-barra {
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 8px 10px;
+  }
+
+  /* Pestaña Personaje (PJ): pasar de 2 columnas a 1 columna fluida */
+  .pj-layout {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 14px;
+    height: auto !important;
+    min-height: 0;
+  }
+
+  .pj-col-izq,
+  .pj-col-der {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0;
+  }
+
+  .pj-visor-contenedor {
+    min-height: 55dvh;
+    height: 60dvh;
+  }
+
+  /* Barras superiores de Sala, Archivador, Pizarra y Mapa con scroll horizontal suave */
+  .archivador-barra,
+  .pizarra-barra,
+  .mapa-barra-flotante,
+  .pizarra-escena-barra-flotante {
+    max-width: calc(100vw - 12px);
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    gap: 6px;
+  }
+
+  .archivador-barra::-webkit-scrollbar,
+  .pizarra-barra::-webkit-scrollbar,
+  .mapa-barra-flotante::-webkit-scrollbar,
+  .pizarra-escena-barra-flotante::-webkit-scrollbar {
+    display: none;
+  }
+
+  .archivador-barra > *,
+  .pizarra-barra > *,
+  .mapa-barra-flotante > * {
+    flex-shrink: 0;
+  }
+
+  /* Pizarra: apilar área de trabajo en pantallas medianas/pequeñas */
+  .pizarra-area-trabajo {
+    flex-direction: column !important;
+  }
+
+  .pizarra-ficha-imagen.escena-grande {
+    max-width: calc(100vw - 32px) !important;
+    height: auto !important;
+  }
+
+  .pizarra-texto-escena {
+    max-width: calc(100vw - 32px) !important;
+  }
+
+  /* Intercambio bilateral en 1 columna para legibilidad */
+  .intercambio-columnas {
+    grid-template-columns: 1fr !important;
+    gap: 12px;
+  }
+
+  /* Chat de sala y mapa sin salirse de pantalla */
+  .chat-panel,
+  .chat-en-mapa {
+    max-width: calc(100vw - 16px) !important;
+    max-height: 62dvh !important;
+  }
+}
+
+@media (max-width: 640px) {
+  /* Evitar auto-zoom en iOS Safari al enfocar campos de texto */
+  input[type="text"],
+  input[type="email"],
+  input[type="password"],
+  input[type="number"],
+  input[type="search"],
+  select,
+  textarea {
+    font-size: 16px;
+  }
+
+  /* Cabeceras y padding más compactos en móvil */
+  .archivador-page,
+  .pj-page {
+    padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .archivador-contenido {
+    padding: 10px 10px 24px !important;
+  }
+
+  /* PJ: apilar retrato y bloque de ficha */
+  .archivador-pj-cuerpo {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 14px;
+  }
+
+  .archivador-pj-retrato-bloque {
+    align-items: center;
+  }
+
+  .archivador-pj-ficha-selector,
+  .archivador-pj-pdfs-fila {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .archivador-pj-select,
+  .archivador-pj-pdf-agregar {
+    min-width: 0;
+    flex: 1 1 180px;
+  }
+
+  /* Notas rápidas PJ: en móviles estrechos 2 columnas compactas o 1 columna < 440px */
+  .pj-notas-rapidas-lista {
+    gap: 8px;
+  }
+
+  .pj-nota-rapida-cuadro {
+    min-height: 92px;
+  }
+
+  .pj-tablero-notas-grid {
+    grid-template-columns: repeat(auto-fill, minmax(82px, 1fr));
+    gap: 8px;
+  }
+
+  /* Archivador grid compacto */
+  .archivador-grid {
+    grid-template-columns: repeat(auto-fill, minmax(136px, 1fr)) !important;
+    gap: 10px;
+  }
+
+  /* Popover de envío (Paloma) y divisas centrados y cómodos */
+  .divisa-popover,
+  .hud-enviar-popover {
+    width: calc(100vw - 16px) !important;
+    left: 8px !important;
+    right: 8px !important;
+    bottom: calc(10px + env(safe-area-inset-bottom, 0px)) !important;
+    transform: none !important;
+  }
+
+  .archivos-panel {
+    width: calc(100vw - 16px) !important;
+    right: 8px !important;
+    left: 8px !important;
+  }
+
+  .iro-popover {
+    left: 50% !important;
+    right: auto !important;
+    transform: translateX(-50%) !important;
+  }
+
+  /* HUD derecho/izquierdo de la sala más compacto para no tapar la mesa */
+  .sala-hud-derecha,
+  .sala-hud-izquierda {
+    gap: 6px;
+  }
+
+  /* Chat más compacto en móvil */
+  .chat-panel,
+  .chat-en-mapa {
+    width: calc(100vw - 16px) !important;
+    left: 8px !important;
+    right: 8px !important;
+    max-height: 55dvh !important;
+  }
+}
+
+@media (max-width: 440px) {
+  .pj-notas-rapidas-lista {
+    grid-template-columns: 1fr;
+  }
+
+  .pj-nota-iconos-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+/* Interacción táctil en teléfonos y tablets: evitar scroll/zoom al dibujar o mover tokens */
+@media (hover: none) and (pointer: coarse) {
+  .pizarra-dibujo-svg-3x3,
+  .mapa-lienzo,
+  .mapa-escenario {
+    touch-action: none;
+  }
+
+  /* Áreas táctiles mínimas cómodas en controles principales */
+  .archivador-btn,
+  .pizarra-btn,
+  .mapa-btn-primario,
+  .mapa-btn-sec,
+  .pj-nota-lapiz-btn,
+  .dado-rapido-btn {
+    min-height: 36px;
+  }
+}
