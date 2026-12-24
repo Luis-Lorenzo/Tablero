@@ -52,6 +52,7 @@ import type {
   TrazoPizarra
 } from "./tipos";
 import "./preview.css";
+import "../styles/mobile-responsive.css";
 
 /**
  * Preview aislada de la sala (Fase 0): sin backend, sin login, sin sonido y con

@@ -38,6 +38,7 @@ import type { PublicArchivo } from "../api/types";
 import { ColorPickerPopover } from "../presentation/components/ColorPickerPopover";
 import { describeError } from "../presentation/errorMessages";
 import { DocumentoVisorModal, PanelImagenesMasterModal } from "./Archivador";
+import { esDispositivoMovil } from "./movil";
 import {
   infoFormatoArchivo,
   nuevoId,
@@ -1011,14 +1012,14 @@ export function Pizarra({
     h: 720
   });
 
-  const [sidebarAbierta, setSidebarAbierta] = useState(true);
+  const [sidebarAbierta, setSidebarAbierta] = useState(() => !esDispositivoMovil());
   const [archivos, setArchivos] = useState<ArchivoPizarraItem[]>([]);
   const [cargandoArchivos, setCargandoArchivos] = useState(true);
   const [subiendoArchivo, setSubiendoArchivo] = useState(false);
   const [errorArchivos, setErrorArchivos] = useState<string | null>(null);
   const [confirmarBorrarTodo, setConfirmarBorrarTodo] = useState(false);
 
-  const [escenaMinimizada, setEscenaMinimizada] = useState(false);
+  const [escenaMinimizada, setEscenaMinimizada] = useState(() => esDispositivoMovil());
   const [panelMasterAbierto, setPanelMasterAbierto] = useState(false);
   const [visorArchivo, setVisorArchivo] = useState<ArchivoPizarraItem | null>(
     null

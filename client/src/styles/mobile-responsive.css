@@ -1,9 +1,29 @@
 /* ==========================================================================
-   Capa responsive exclusiva para móvil y tablet (<= 900px y pantallas táctiles).
-   No aplica ninguna regla en escritorio (> 900px), preservando intacto el diseño PC.
+   Capa responsive profesional exclusiva para móvil (vertical y horizontal).
+   Media query canónica:
+     (max-width: 768px), (max-width: 960px) and (max-height: 540px)
+   Garantía estricta: en escritorio (> 768px y > 540px de alto) NO se aplica
+   ninguna regla de este archivo, preservando intacto el diseño de ordenador.
    ========================================================================== */
 
-@media (max-width: 900px) {
+/* Elementos auxiliares exclusivamente móviles: ocultos por defecto en PC */
+.hud-mapa-barra-movil,
+.chat-no-leidos-badge,
+.divisa-selector-movil {
+  display: none;
+}
+
+/* ==========================================================================
+   BASE MÓVIL (Vertical + Horizontal)
+   ========================================================================== */
+@media (max-width: 768px), (max-width: 960px) and (max-height: 540px) {
+  :root {
+    --movil-top: max(6px, env(safe-area-inset-top, 0px));
+    --movil-bottom: max(6px, env(safe-area-inset-bottom, 0px));
+    --movil-left: max(6px, env(safe-area-inset-left, 0px));
+    --movil-right: max(6px, env(safe-area-inset-right, 0px));
+  }
+
   html,
   body,
   #root {
@@ -12,18 +32,29 @@
     -webkit-text-size-adjust: 100%;
   }
 
-  /* Altura real del viewport móvil (evita que la barra del navegador tape el HUD) */
-  .sala-page,
-  .pizarra-page,
-  .mapa-page,
-  .archivador-page,
-  .pj-page {
-    min-height: 100dvh;
-    height: 100dvh;
-    max-width: 100vw;
+  /* Evitar auto-zoom molesto al enfocar inputs en iOS Safari / Android */
+  input[type="text"],
+  input[type="email"],
+  input[type="password"],
+  input[type="number"],
+  input[type="search"],
+  select,
+  textarea {
+    font-size: 16px;
   }
 
-  /* Evitar anchos fijos que desbordan pantallas estrechas */
+  /* Alturas reales del viewport móvil (descuenta barras del navegador) */
+  .sala,
+  .pizarra-page,
+  .mapa-page,
+  .archivador-page {
+    height: 100dvh !important;
+    max-height: 100dvh !important;
+    width: 100vw !important;
+    max-width: 100vw !important;
+  }
+
+  /* Prevención de desbordamientos en campos y tarjetas */
   .loading-card,
   .buscador,
   .admin-buscador,
@@ -41,52 +72,32 @@
     width: 100%;
   }
 
-  /* Cabeceras, barras de acciones y tablas con scroll táctil */
-  .card-header,
-  .recepcion-acciones,
-  .admin-controles,
-  .gestion-cabecera,
-  .gestion-pie,
-  .gestion-pie-principales {
-    flex-wrap: wrap;
-    gap: 8px;
-  }
-
   .table-wrap {
     max-width: 100%;
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
   }
 
-  /* Modales, popovers y paneles flotantes acotados al viewport móvil */
+  /* Modales globales acotados con scroll táctil */
   .modal-caja,
   .cesion-popup,
   .dados-compuesta-modal,
   .intercambio-modal,
   .pj-nota-modal {
-    width: min(520px, calc(100vw - 20px)) !important;
-    max-width: calc(100vw - 20px) !important;
-    max-height: 88dvh !important;
-    overflow-y: auto;
-  }
-
-  .divisa-popover,
-  .hud-enviar-popover,
-  .archivos-panel,
-  .iro-popover {
+    width: min(500px, calc(100vw - 16px)) !important;
     max-width: calc(100vw - 16px) !important;
-    max-height: 80dvh !important;
-    overflow-y: auto;
+    max-height: calc(100dvh - 28px) !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch;
   }
 
-  /* Visor unificado de archivos (PDF, Word, imagen, audio, texto) */
   .visor-unificado-caja,
   .archivo-visor-caja,
   .archivo-visor-ventana {
     width: calc(100vw - 12px) !important;
     max-width: calc(100vw - 12px) !important;
-    height: 92dvh !important;
-    max-height: 92dvh !important;
+    height: min(92dvh, calc(100dvh - 16px)) !important;
+    max-height: min(92dvh, calc(100dvh - 16px)) !important;
     border-radius: 12px;
   }
 
@@ -99,107 +110,1162 @@
     padding: 8px 10px;
   }
 
-  /* Pestaña Personaje (PJ): pasar de 2 columnas a 1 columna fluida */
-  .pj-layout {
+  .intercambio-columnas {
+    grid-template-columns: 1fr !important;
+    gap: 12px;
+  }
+
+  /* Selector rápido de divisas dentro del popover en móvil */
+  .divisa-selector-movil {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin: 4px 0 6px;
+  }
+
+  .divisa-selector-movil-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 9px;
+    border-radius: 999px;
+    border: 1px solid rgb(232 197 106 / 32%);
+    background: rgb(255 255 255 / 6%);
+    color: #ede6f7;
+    font: inherit;
+    font-size: 0.7rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .divisa-selector-movil-chip.activo {
+    border-color: #e8c56a;
+    background: rgb(232 197 106 / 22%);
+    color: #ffe9a8;
+  }
+
+  .chat-no-leidos-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 17px;
+    height: 17px;
+    padding: 0 4px;
+    margin-left: 2px;
+    border-radius: 999px;
+    background: #e05263;
+    border: 1px solid #fff3f5;
+    color: #ffffff;
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 10px;
+    font-weight: 800;
+    line-height: 1;
+  }
+
+  /* ------------------------------------------------------------------------
+     ESCENAS 1-4: AUTH, VERIFY, RECEPCIÓN, GESTIÓN/LOBBY, CUENTA, MODERAR
+     ------------------------------------------------------------------------ */
+  .page.auth-page-rel {
+    min-height: 100dvh;
+    overflow-y: auto;
+    padding: max(14px, var(--movil-top)) 14px max(24px, var(--movil-bottom));
+    align-items: safe center;
+  }
+
+  .auth-tema-btn {
+    top: var(--movil-top) !important;
+    right: var(--movil-right) !important;
+    z-index: 20;
+  }
+
+  .auth-dados-lado {
+    display: none !important;
+  }
+
+  .auth-contenedor {
+    width: min(100%, 440px);
+    gap: 12px;
+  }
+
+  .auth-card {
+    padding: 20px 16px;
+  }
+
+  .topbar-nav {
+    padding: 6px 8px !important;
+    gap: 6px !important;
+    flex-wrap: nowrap !important;
+  }
+
+  .topbar-izq,
+  .topbar-der {
+    flex-wrap: nowrap !important;
+    gap: 5px !important;
+    min-width: 0;
+  }
+
+  .archivo-pill-texto {
+    display: none !important;
+  }
+
+  .topbar-logo-movil {
+    width: clamp(98px, 26vw, 142px) !important;
+    flex-shrink: 1;
+    min-width: 0;
+  }
+
+  .cuenta-etiqueta {
+    max-width: 78px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .recepcion-acciones {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .recepcion-acciones > button {
+    flex: 1 1 140px;
+    min-height: 40px;
+  }
+
+  .archivos-panel {
+    position: fixed !important;
+    top: calc(var(--movil-top) + 48px) !important;
+    left: 8px !important;
+    right: 8px !important;
+    width: auto !important;
+    max-width: 420px !important;
+    max-height: calc(100dvh - 76px) !important;
+    margin: 0 auto !important;
+    overflow-y: auto !important;
+    z-index: 80 !important;
+  }
+
+  .cuenta-menu {
+    max-width: calc(100vw - 16px) !important;
+    right: 0 !important;
+  }
+
+  .iro-popover {
+    position: fixed !important;
+    left: 50% !important;
+    top: 50% !important;
+    right: auto !important;
+    bottom: auto !important;
+    transform: translate(-50%, -50%) !important;
+    max-width: calc(100vw - 16px) !important;
+    max-height: calc(100dvh - 24px) !important;
+    overflow-y: auto !important;
+    z-index: 95 !important;
+  }
+
+  /* Gestión de mesa & Lobby */
+  .preview-lobby {
+    min-height: 100dvh;
+    overflow-y: auto;
+    align-items: flex-start;
+    padding: max(12px, var(--movil-top)) 12px max(24px, var(--movil-bottom));
+  }
+
+  .preview-card {
+    padding: 18px 14px;
+    max-width: min(100%, 520px);
+  }
+
+  .gestion-cabecera,
+  .gestion-pie,
+  .gestion-pie-principales,
+  .apodo-propio-form,
+  .gestion-jugadores li,
+  .card-header,
+  .admin-controles {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .gestion-pie button,
+  .gestion-pie-principales button {
+    min-height: 40px;
+  }
+
+  /* Moderar: filtros en fila deslizable */
+  .admin-controles .tabs {
+    width: 100%;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+  }
+
+  .admin-controles .tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .admin-controles .tabs > .tab {
+    flex-shrink: 0;
+  }
+
+  /* Recorte de retrato / token */
+  .recorte-modal,
+  .recorte-retrato-modal {
+    width: min(380px, calc(100vw - 16px)) !important;
+    max-height: calc(100dvh - 20px) !important;
+    overflow-y: auto !important;
+  }
+
+  /* ------------------------------------------------------------------------
+     ESCENA 5: SALA PRINCIPAL (CERO SOLAPAMIENTOS)
+     ------------------------------------------------------------------------ */
+  .sala {
+    overflow: hidden;
+  }
+
+  /* Fila superior 1: botón tema fijo a la izquierda + barra deslizable al lado */
+  .sala-btn.sala-tema-btn {
+    position: fixed !important;
+    top: var(--movil-top) !important;
+    left: var(--movil-left) !important;
+    width: 36px !important;
+    height: 36px !important;
+    min-height: 36px !important;
+    padding: 0 !important;
+    border-radius: 9px !important;
+    z-index: 32 !important;
+    box-shadow: 2px 2px 0 #090612 !important;
+  }
+
+  .sala-barra {
+    position: fixed !important;
+    top: var(--movil-top) !important;
+    left: calc(var(--movil-left) + 42px) !important;
+    right: var(--movil-right) !important;
+    width: auto !important;
+    max-width: none !important;
+    height: 36px !important;
+    max-height: 36px !important;
+    transform: none !important;
+    padding: 3px 6px !important;
+    gap: 5px !important;
+    flex-wrap: nowrap !important;
+    justify-content: flex-start !important;
+    align-items: center !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none !important;
+    border-radius: 10px !important;
+    box-shadow: 2px 2px 0 #090612 !important;
+    z-index: 31 !important;
+  }
+
+  .sala-barra::-webkit-scrollbar {
+    display: none;
+  }
+
+  .sala-barra-grupo {
+    display: inline-flex !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    gap: 5px !important;
+    width: max-content !important;
+    max-width: none !important;
+  }
+
+  .sala-titulo-visible,
+  .sala-hud-derecha {
+    display: none !important;
+  }
+
+  .hud-barra-movil {
+    display: inline-flex !important;
+  }
+
+  .sala-btn {
+    height: 28px !important;
+    min-height: 28px !important;
+    padding: 0 8px !important;
+    font-size: 0.68rem !important;
+    flex-shrink: 0 !important;
+    white-space: nowrap !important;
+    gap: 4px !important;
+    border-radius: 7px !important;
+    box-shadow: none !important;
+  }
+
+  .sala-btn-subir span {
+    display: none !important;
+  }
+
+  .master-pill-badge {
+    padding: 3px 7px !important;
+    font-size: 0.54rem !important;
+    flex-shrink: 0 !important;
+    white-space: nowrap !important;
+  }
+
+  .sala-musica-estado {
+    font-size: 0.66rem !important;
+    padding: 2px 6px !important;
+    flex-shrink: 0 !important;
+  }
+
+  .sala-musica-popover {
+    position: fixed !important;
+    top: calc(var(--movil-top) + 42px) !important;
+    left: 8px !important;
+    right: 8px !important;
+    bottom: auto !important;
+    width: auto !important;
+    max-width: 360px !important;
+    max-height: calc(100dvh - 106px) !important;
+    margin: 0 auto !important;
+    overflow-y: auto !important;
+    z-index: 68 !important;
+  }
+
+  /* Fila superior 2 (sub-barra): Chat plegado a la izquierda, Estado/Apodo a la derecha */
+  .sala-master-partida-ctrl,
+  .sala-apodo-flotante {
+    position: fixed !important;
+    top: calc(var(--movil-top) + 42px) !important;
+    right: var(--movil-right) !important;
+    left: auto !important;
+    transform: none !important;
+    min-height: 0 !important;
+    max-width: calc(100vw - 140px) !important;
+    z-index: 29 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 4px !important;
+  }
+
+  .sala-partida-estado {
+    font-size: 0.66rem !important;
+    padding: 4px 9px !important;
+    line-height: 1.2 !important;
+    box-shadow: 0 3px 10px rgb(0 0 0 / 45%) !important;
+  }
+
+  .sala-empezar-btn {
+    height: 28px !important;
+    padding: 0 9px !important;
+    font-size: 0.66rem !important;
+  }
+
+  .sala-apodo-texto {
+    font-size: 0.72rem !important;
+    max-width: 120px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .sala-apodo-editar-btn {
+    width: 26px !important;
+    height: 26px !important;
+  }
+
+  /* Chat plegado convertido en cápsula limpia bajo la barra superior izquierda */
+  .sala-chat.plegado {
+    position: fixed !important;
+    top: calc(var(--movil-top) + 42px) !important;
+    left: var(--movil-left) !important;
+    right: auto !important;
+    bottom: auto !important;
+    width: auto !important;
+    min-width: 0 !important;
+    height: 30px !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+    border-radius: 999px !important;
+    border: 1.5px solid #6b5888 !important;
+    background: rgb(18 14 28 / 92%) !important;
+    box-shadow: 0 4px 12px rgb(0 0 0 / 50%) !important;
+    backdrop-filter: blur(6px);
+    z-index: 29 !important;
+  }
+
+  .sala-chat.plegado .chat-cabecera {
+    height: 100% !important;
+    padding: 0 9px 0 11px !important;
+    gap: 6px !important;
+    flex-wrap: nowrap !important;
+    cursor: pointer !important;
+    border-bottom: none !important;
+  }
+
+  .sala-chat.plegado .chat-filtros,
+  .sala-chat .chat-tirador {
+    display: none !important;
+  }
+
+  .sala-chat.plegado .chat-plegar-btn {
+    width: 18px !important;
+    height: 18px !important;
+    border-radius: 999px !important;
+  }
+
+  .sala-chat.plegado .chat-titulo {
+    font-size: 0.54rem !important;
+  }
+
+  /* Chat expandido: cabecera compacta con una sola línea */
+  .sala-chat:not(.plegado) .chat-cabecera {
+    padding: 7px 10px !important;
+    gap: 6px !important;
+    flex-wrap: nowrap !important;
+    cursor: default !important;
+  }
+
+  .sala-chat:not(.plegado) .chat-filtros {
+    order: 0 !important;
+    flex-basis: auto !important;
+    flex: 1 1 auto;
+    justify-content: center;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-top: 0 !important;
+  }
+
+  .sala-chat:not(.plegado) .chat-filtros::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Zona de ajuste en móvil */
+  .ajuste-panel {
+    bottom: calc(var(--movil-bottom) + 64px) !important;
+    width: calc(100vw - 16px) !important;
+    padding: 10px 12px !important;
+    font-size: 0.78rem !important;
+  }
+
+  /* Dock inferior unificado: una sola fila limpia, nunca envuelto en 2 filas */
+  .sala-dock:not(.ajustable),
+  .hud-mapa-capa .sala-dock.en-mapa {
+    position: fixed !important;
+    bottom: var(--movil-bottom) !important;
+    top: auto !important;
+    left: 50% !important;
+    right: auto !important;
+    transform: translateX(-50%) !important;
+    display: inline-flex !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 6px !important;
+    padding: 5px 8px 4px !important;
+    border-radius: 14px !important;
+    border: 1.5px solid #594b6b !important;
+    background: rgb(17 13 26 / 93%) !important;
+    box-shadow: 0 8px 24px rgb(0 0 0 / 68%) !important;
+    backdrop-filter: blur(8px) !important;
+    max-width: calc(100vw - 12px) !important;
+    z-index: 30 !important;
+  }
+
+  .sala-dock:not(.ajustable) .dock-separador-master,
+  .hud-mapa-capa .sala-dock.en-mapa .dock-separador-master {
+    height: 28px !important;
+    margin: 0 1px !important;
+  }
+
+  .sala-dock:not(.ajustable) .dock-item,
+  .hud-mapa-capa .sala-dock.en-mapa .dock-item {
+    min-width: 42px !important;
+    gap: 2px !important;
+  }
+
+  .sala-dock:not(.ajustable) .dock-btn,
+  .hud-mapa-capa .sala-dock.en-mapa .dock-btn {
+    width: 38px !important;
+    height: 38px !important;
+    border-radius: 10px !important;
+    box-shadow: 2px 2px 0 #090612 !important;
+  }
+
+  .sala-dock:not(.ajustable) .dock-btn svg,
+  .hud-mapa-capa .sala-dock.en-mapa .dock-btn svg {
+    width: 20px !important;
+    height: 20px !important;
+  }
+
+  .sala-dock:not(.ajustable) .dock-etiqueta,
+  .hud-mapa-capa .sala-dock.en-mapa .dock-etiqueta {
+    position: static !important;
+    transform: none !important;
+    padding: 0 1px !important;
+    border: none !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    font-size: 8.5px !important;
+    line-height: 1.15 !important;
+    color: #dfd5f0 !important;
+    letter-spacing: 0.01em !important;
+  }
+
+  .sala-dock:not(.ajustable) .dock-etiqueta.master {
+    color: #f6e3b0 !important;
+  }
+
+  .sala-dock:not(.ajustable) .dock-badge,
+  .hud-mapa-capa .sala-dock.en-mapa .dock-badge {
+    min-width: 16px !important;
+    height: 16px !important;
+    line-height: 12px !important;
+    font-size: 0.45rem !important;
+    top: -4px !important;
+    right: -4px !important;
+  }
+
+  /* Dados rápidos: sin etiqueta gigante para ahorrar espacio vertical */
+  .dados-rapidos-titulo {
+    display: none !important;
+  }
+
+  .dados-rapidos {
+    padding: 3px 6px !important;
+    gap: 4px !important;
+    border-radius: 11px !important;
+    flex-wrap: nowrap !important;
+  }
+
+  /* Popovers / sheets de Sala y Mapa centrados y dentro de la pantalla */
+  .dados-selector,
+  .macros-selector,
+  .hud-mapa-capa .dados-selector.en-mapa,
+  .hud-mapa-capa .macros-selector.en-mapa,
+  .mapa-archivador-popover {
+    position: fixed !important;
+    left: 8px !important;
+    right: 8px !important;
+    bottom: calc(var(--movil-bottom) + 60px) !important;
+    top: auto !important;
+    width: auto !important;
+    max-width: 400px !important;
+    max-height: calc(100dvh - 114px) !important;
+    margin: 0 auto !important;
+    transform: none !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch;
+    z-index: 64 !important;
+  }
+
+  .divisa-popover:not(.mapa-archivador-popover),
+  .hud-hucha-popover,
+  .hud-enviar-popover,
+  .compartir-panel {
+    position: fixed !important;
+    top: calc(var(--movil-top) + 44px) !important;
+    bottom: auto !important;
+    left: 8px !important;
+    right: 8px !important;
+    width: auto !important;
+    max-width: 390px !important;
+    max-height: calc(100dvh - 110px) !important;
+    margin: 0 auto !important;
+    transform: none !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch;
+    z-index: 66 !important;
+  }
+
+  .ficha-rapida-jugador {
+    position: fixed !important;
+    top: 50% !important;
+    left: 50% !important;
+    transform: translate(-50%, -50%) !important;
+    width: min(300px, calc(100vw - 24px)) !important;
+    max-height: 84dvh !important;
+    overflow-y: auto !important;
+    z-index: 67 !important;
+  }
+
+  .mochila-modal,
+  .master-inspeccion-modal {
+    width: min(460px, calc(100vw - 16px)) !important;
+    max-height: calc(100dvh - 28px) !important;
+    overflow-y: auto !important;
+  }
+
+  .transferencia-dialogo {
+    position: fixed !important;
+    left: 50% !important;
+    transform: translateX(-50%) !important;
+    bottom: calc(var(--movil-bottom) + 102px) !important;
+    top: auto !important;
+    width: min(360px, calc(100vw - 16px)) !important;
+    padding: 10px 12px !important;
+    z-index: 69 !important;
+  }
+
+  .sala-aviso {
+    bottom: auto !important;
+    top: calc(var(--movil-top) + 78px) !important;
+    max-width: calc(100vw - 20px) !important;
+    font-size: 0.74rem !important;
+    z-index: 72 !important;
+  }
+
+  /* Objetos y documentos en mesa ligeramente más contenidos en móvil */
+  .posit.posit-mesa-nota {
+    width: 128px;
+    min-height: 86px;
+    padding: 8px 9px 9px;
+  }
+
+  .ficha-doc-nombre,
+  .mesa-objeto-nombre {
+    max-width: 96px;
+    font-size: 0.65rem;
+  }
+
+  /* ------------------------------------------------------------------------
+     ESCENA 6: PIZARRA Y ESCENA (Barra en 1 fila deslizable + Drawer lateral)
+     ------------------------------------------------------------------------ */
+  .pizarra-vista-tabs {
+    padding: 4px 8px !important;
+    gap: 6px !important;
+    flex-shrink: 0;
+  }
+
+  .pizarra-vista-tab {
+    padding: 5px 12px !important;
+    font-size: 0.72rem !important;
+  }
+
+  .pizarra-barra {
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 6px !important;
+    padding: 5px 8px !important;
+    width: 100% !important;
+    max-width: 100vw !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none !important;
+    flex-shrink: 0;
+  }
+
+  .pizarra-barra::-webkit-scrollbar {
+    display: none;
+  }
+
+  .pizarra-barra-izq,
+  .pizarra-barra-centro,
+  .pizarra-barra-der {
+    display: inline-flex !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    width: auto !important;
+    max-width: none !important;
+    flex-shrink: 0 !important;
+    gap: 5px !important;
+  }
+
+  .pizarra-herramientas,
+  .pizarra-tinta-opciones {
+    flex-wrap: nowrap !important;
+    flex-shrink: 0 !important;
+  }
+
+  .pizarra-btn,
+  .pizarra-tool-btn,
+  .master-btn-dorado {
+    padding: 5px 8px !important;
+    font-size: 0.7rem !important;
+    white-space: nowrap !important;
+    flex-shrink: 0 !important;
+    min-height: 30px !important;
+  }
+
+  .pizarra-formas-menu {
+    position: fixed !important;
+    top: 84px !important;
+    left: 50% !important;
+    transform: translateX(-50%) !important;
+    z-index: 65 !important;
+  }
+
+  .pizarra-area-trabajo {
+    flex-direction: row !important;
+    position: relative !important;
+  }
+
+  /* Sidebar de Pizarra como cajón superpuesto para no robar el lienzo */
+  .pizarra-sidebar {
+    position: absolute !important;
+    top: 0 !important;
+    bottom: 0 !important;
+    left: 0 !important;
+    z-index: 35 !important;
+    width: min(278px, 82vw) !important;
+    flex: none !important;
+    box-shadow: 10px 0 32px rgb(0 0 0 / 60%) !important;
+  }
+
+  .pizarra-sidebar.plegada {
+    width: 0 !important;
+    border-right: none !important;
+    box-shadow: none !important;
+    background: transparent !important;
+  }
+
+  .pizarra-sidebar.plegada .pizarra-sidebar-toggle {
+    left: 6px !important;
+    right: auto !important;
+    top: 10px !important;
+    width: 30px !important;
+    height: 38px !important;
+  }
+
+  .pizarra-escena-tarjeta {
+    max-width: min(228px, 64vw) !important;
+    top: 10px !important;
+    right: 8px !important;
+  }
+
+  .pizarra-escena-barra-flotante {
+    max-width: calc(100vw - 16px) !important;
+    overflow-x: auto !important;
+    scrollbar-width: none !important;
+  }
+
+  .pizarra-zoom-controles {
+    bottom: calc(var(--movil-bottom) + 6px) !important;
+    right: var(--movil-right) !important;
+  }
+
+  .pizarra-pista {
+    display: none !important;
+  }
+
+  .pizarra-ficha-imagen.escena-grande {
+    max-width: calc(100vw - 28px) !important;
+    height: auto !important;
+  }
+
+  .pizarra-texto-escena {
+    max-width: calc(100vw - 28px) !important;
+  }
+
+  /* ------------------------------------------------------------------------
+     ESCENA 7: MAPA TÁCTICO + HUD COMPARTIDO
+     ------------------------------------------------------------------------ */
+  .mapa-top-stack {
+    position: fixed !important;
+    top: var(--movil-top) !important;
+    left: var(--movil-left) !important;
+    right: var(--movil-right) !important;
+    width: auto !important;
+    max-width: none !important;
+    transform: none !important;
+    z-index: 31 !important;
+    gap: 4px !important;
+    align-items: stretch !important;
+    pointer-events: none;
+  }
+
+  .mapa-top-stack > * {
+    pointer-events: auto;
+  }
+
+  .mapa-barra-flotante {
+    width: 100% !important;
+    max-width: 100% !important;
+    flex-wrap: nowrap !important;
+    justify-content: flex-start !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none !important;
+    padding: 4px 6px !important;
+    gap: 4px !important;
+    box-shadow: 2px 2px 0 #090b0f !important;
+  }
+
+  .mapa-barra-flotante::-webkit-scrollbar {
+    display: none;
+  }
+
+  .mapa-barra-flotante > * {
+    flex-shrink: 0 !important;
+  }
+
+  .mapa-iniciativa-barra {
+    max-width: 100% !important;
+    padding: 4px 8px !important;
+    overflow-x: auto !important;
+    scrollbar-width: none !important;
+  }
+
+  .mapa-iniciativa-barra::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Barra móvil compacta de Economía/Mochila/Paloma en Mapa */
+  .hud-mapa-barra-movil {
+    display: inline-flex !important;
+    align-items: center;
+    gap: 4px;
+    position: fixed !important;
+    top: calc(var(--movil-top) + 42px) !important;
+    right: var(--movil-right) !important;
+    z-index: 30 !important;
+    padding: 3px 5px;
+    border-radius: 999px;
+    background: rgb(18 21 28 / 92%);
+    border: 1.5px solid #3c424f;
+    box-shadow: 0 4px 12px rgb(0 0 0 / 50%);
+    backdrop-filter: blur(6px);
+  }
+
+  .hud-mapa-barra-movil .sala-btn {
+    height: 26px !important;
+    min-height: 26px !important;
+    padding: 0 7px !important;
+    font-size: 0.66rem !important;
+    border-radius: 999px !important;
+  }
+
+  .mapa-turno-panel {
+    top: calc(var(--movil-top) + 42px) !important;
+    left: 50% !important;
+    transform: translateX(-50%) !important;
+    z-index: 30 !important;
+    padding: 3px 6px !important;
+    gap: 4px !important;
+  }
+
+  .mapa-jugadores-titulo-svg {
+    display: none !important;
+  }
+
+  .mapa-jugadores-columna,
+  .mapa-jugadores-columna.con-master {
+    position: fixed !important;
+    top: calc(var(--movil-top) + 78px) !important;
+    left: var(--movil-left) !important;
+    right: var(--movil-right) !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 5px !important;
+    overflow-x: auto !important;
+    scrollbar-width: none !important;
+    padding-bottom: 2px;
+    pointer-events: none;
+    z-index: 22 !important;
+  }
+
+  .mapa-jugadores-columna::-webkit-scrollbar {
+    display: none;
+  }
+
+  .mapa-jugador-item {
+    flex-shrink: 0;
+    transform: scale(0.88);
+    transform-origin: left center;
+  }
+
+  .mapa-ayuda-controles {
+    display: none !important;
+  }
+
+  .mapa-tokens-dock {
+    padding: 3px 5px !important;
+    gap: 4px !important;
+    border-radius: 10px !important;
+    z-index: 29 !important;
+  }
+
+  .mapa-tokens-dock .pizarra-tool-btn {
+    padding: 4px 8px !important;
+    font-size: 0.68rem !important;
+    min-height: 28px !important;
+  }
+
+  .mapa-limbo {
+    height: auto !important;
+    min-height: 32px !important;
+    max-height: 44px !important;
+    width: auto !important;
+    max-width: 46vw !important;
+    padding: 3px 8px !important;
+    gap: 6px !important;
+    border-radius: 10px !important;
+    z-index: 29 !important;
+  }
+
+  .mapa-panel,
+  .mapa-panel.en-abajo,
+  .mapa-iniciativa-popover {
+    position: fixed !important;
+    top: calc(var(--movil-top) + 44px) !important;
+    bottom: auto !important;
+    left: 8px !important;
+    right: 8px !important;
+    width: auto !important;
+    max-width: 400px !important;
+    max-height: calc(100dvh - 112px) !important;
+    margin: 0 auto !important;
+    overflow-y: auto !important;
+    z-index: 66 !important;
+  }
+
+  .mapa-token-barra {
+    max-width: calc(100vw - 16px) !important;
+    overflow-x: auto !important;
+    flex-wrap: nowrap !important;
+    scrollbar-width: none !important;
+  }
+
+  .mapa-token-barra::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* ------------------------------------------------------------------------
+     ESCENAS 8 Y 9: ARCHIVADOR Y PERSONAJE (PJ)
+     ------------------------------------------------------------------------ */
+  .archivador-page {
     display: flex !important;
     flex-direction: column !important;
-    gap: 14px;
+    overflow: hidden !important;
+  }
+
+  .archivador-barra {
+    flex-shrink: 0 !important;
+    max-width: 100vw !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none !important;
+    padding: 8px 10px !important;
+    gap: 8px !important;
+  }
+
+  .archivador-barra::-webkit-scrollbar {
+    display: none;
+  }
+
+  .archivador-barra > * {
+    flex-shrink: 0;
+  }
+
+  .archivador-titulo {
+    font-size: 0.58rem !important;
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .archivador-btn {
+    padding: 5px 8px !important;
+    font-size: 0.7rem !important;
+    white-space: nowrap !important;
+  }
+
+  .archivador-contenido,
+  .archivador-contenido.pj-contenido {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch;
+    padding: 10px 10px calc(24px + var(--movil-bottom)) !important;
+  }
+
+  .archivador-grid {
+    grid-template-columns: repeat(auto-fill, minmax(136px, 1fr)) !important;
+    gap: 10px !important;
+  }
+
+  .pj-split-layout {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 14px !important;
     height: auto !important;
-    min-height: 0;
   }
 
   .pj-col-izq,
   .pj-col-der {
     width: 100% !important;
     max-width: 100% !important;
-    min-width: 0;
+    min-width: 0 !important;
+    overflow-y: visible !important;
   }
 
   .pj-visor-contenedor {
-    min-height: 55dvh;
-    height: 60dvh;
+    min-height: 46dvh !important;
+    height: 60dvh !important;
   }
 
-  /* Barras superiores de Sala, Archivador, Pizarra y Mapa con scroll horizontal suave */
-  .archivador-barra,
-  .pizarra-barra,
-  .mapa-barra-flotante,
-  .pizarra-escena-barra-flotante {
-    max-width: calc(100vw - 12px);
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
-    gap: 6px;
-  }
-
-  .archivador-barra::-webkit-scrollbar,
-  .pizarra-barra::-webkit-scrollbar,
-  .mapa-barra-flotante::-webkit-scrollbar,
-  .pizarra-escena-barra-flotante::-webkit-scrollbar {
-    display: none;
-  }
-
-  .archivador-barra > *,
-  .pizarra-barra > *,
-  .mapa-barra-flotante > * {
-    flex-shrink: 0;
-  }
-
-  /* Pizarra: apilar área de trabajo en pantallas medianas/pequeñas */
-  .pizarra-area-trabajo {
-    flex-direction: column !important;
-  }
-
-  .pizarra-ficha-imagen.escena-grande {
-    max-width: calc(100vw - 32px) !important;
-    height: auto !important;
-  }
-
-  .pizarra-texto-escena {
-    max-width: calc(100vw - 32px) !important;
-  }
-
-  /* Intercambio bilateral en 1 columna para legibilidad */
-  .intercambio-columnas {
-    grid-template-columns: 1fr !important;
-    gap: 12px;
-  }
-
-  /* Chat de sala y mapa sin salirse de pantalla */
-  .chat-panel,
-  .chat-en-mapa {
-    max-width: calc(100vw - 16px) !important;
-    max-height: 62dvh !important;
+  .pj-tablero-notas-grid {
+    grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+    gap: 8px;
   }
 }
 
-@media (max-width: 640px) {
-  /* Evitar auto-zoom en iOS Safari al enfocar campos de texto */
-  input[type="text"],
-  input[type="email"],
-  input[type="password"],
-  input[type="number"],
-  input[type="search"],
-  select,
-  textarea {
-    font-size: 16px;
+/* ==========================================================================
+   MODO VERTICAL (Portrait <= 768px)
+   ========================================================================== */
+@media (max-width: 768px) and (orientation: portrait) {
+  .recepcion-cuadricula,
+  .recepcion-lista {
+    grid-template-columns: 1fr !important;
   }
 
-  /* Cabeceras y padding más compactos en móvil */
-  .archivador-page,
-  .pj-page {
-    padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  .sala-escena {
+    padding: calc(var(--movil-top) + 74px) 0 calc(var(--movil-bottom) + 100px) !important;
+    overflow: hidden;
   }
 
-  .archivador-contenido {
-    padding: 10px 10px 24px !important;
+  /* Escala contenida: todos los asientos [15%..85.6%] visibles sin recorte */
+  .sala-plano:not(.ajuste) {
+    width: 98vw !important;
+    max-width: none !important;
+    transform: rotateX(10deg) scale(1) !important;
   }
 
-  /* PJ: apilar retrato y bloque de ficha */
+  .sala .esfera {
+    width: 34px !important;
+    height: 34px !important;
+  }
+
+  .sala .asiento-nombre {
+    font-size: 9.5px !important;
+    padding: 2px 7px !important;
+  }
+
+  .sala .asiento-apodo {
+    font-size: 0.72rem !important;
+    padding: 2px 8px !important;
+  }
+
+  /* Área segura para posits, docs y objetos sobre la mesa */
+  .sala-posits-capa {
+    top: calc(var(--movil-top) + 76px) !important;
+    bottom: calc(var(--movil-bottom) + 102px) !important;
+    left: 6px !important;
+    right: 6px !important;
+  }
+
+  /* Chat expandido vertical como panel superior amplio */
+  .sala-chat:not(.plegado) {
+    position: fixed !important;
+    top: calc(var(--movil-top) + 42px) !important;
+    left: 8px !important;
+    right: 8px !important;
+    bottom: auto !important;
+    width: auto !important;
+    min-width: 0 !important;
+    height: min(50dvh, 370px) !important;
+    max-height: calc(100dvh - 150px) !important;
+    z-index: 58 !important;
+    border-radius: 12px !important;
+    box-shadow: 0 18px 48px rgb(0 0 0 / 78%) !important;
+  }
+
+  /* Dados rápidos en una sola tira centrada con separación limpia sobre el dock */
+  .dados-rapidos-contenedor {
+    position: fixed !important;
+    bottom: calc(var(--movil-bottom) + 69px) !important;
+    top: auto !important;
+    left: 50% !important;
+    right: auto !important;
+    transform: translateX(-50%) !important;
+    gap: 0 !important;
+    z-index: 29 !important;
+    max-width: calc(100vw - 12px) !important;
+  }
+
+  .dado-rapido-btn {
+    min-width: 38px !important;
+    height: 30px !important;
+    padding: 2px 6px !important;
+    flex-direction: row !important;
+    gap: 3px !important;
+  }
+
+  .dado-rapido-icono svg {
+    width: 15px !important;
+    height: 15px !important;
+  }
+
+  .dado-rapido-etiqueta {
+    font-size: 9px !important;
+  }
+
+  .tirada-panel,
+  .hud-mapa-capa .tirada-panel.en-mapa {
+    position: fixed !important;
+    left: 50% !important;
+    transform: translateX(-50%) !important;
+    top: auto !important;
+    bottom: calc(var(--movil-bottom) + 98px) !important;
+    max-width: calc(100vw - 16px) !important;
+    z-index: 63 !important;
+  }
+
+  .ficha-retro-tab {
+    bottom: calc(var(--movil-bottom) + 104px) !important;
+    padding: 7px 9px 7px 7px !important;
+    font-size: 8px !important;
+  }
+
+  /* Mapa en vertical: pila limpia sin solapamientos */
+  .mapa-iniciativa-barra {
+    position: fixed !important;
+    top: calc(var(--movil-top) + 78px) !important;
+    left: var(--movil-left) !important;
+    right: var(--movil-right) !important;
+    max-width: calc(100vw - 12px) !important;
+    z-index: 28 !important;
+  }
+
+  .mapa-jugadores-columna,
+  .mapa-jugadores-columna.con-master {
+    top: calc(var(--movil-top) + 116px) !important;
+  }
+
+  .mapa-viewport {
+    top: calc(var(--movil-top) + 152px) !important;
+    left: 4px !important;
+    right: 4px !important;
+    bottom: calc(var(--movil-bottom) + 148px) !important;
+  }
+
+  .mapa-tokens-dock {
+    left: var(--movil-left) !important;
+    right: auto !important;
+    bottom: calc(var(--movil-bottom) + 111px) !important;
+  }
+
+  .mapa-limbo {
+    left: auto !important;
+    right: var(--movil-right) !important;
+    bottom: calc(var(--movil-bottom) + 111px) !important;
+  }
+
+  .mapa-token-barra {
+    bottom: calc(var(--movil-bottom) + 148px) !important;
+  }
+
+  /* PJ en vertical estrecho */
   .archivador-pj-cuerpo {
+    grid-template-columns: 1fr !important;
+    display: flex !important;
     flex-direction: column !important;
     align-items: stretch !important;
-    gap: 14px;
+    gap: 14px !important;
   }
 
   .archivador-pj-retrato-bloque {
@@ -211,74 +1277,271 @@
     flex-wrap: wrap;
     gap: 8px;
   }
+}
 
-  .archivador-pj-select,
-  .archivador-pj-pdf-agregar {
-    min-width: 0;
-    flex: 1 1 180px;
+/* ==========================================================================
+   MODO HORIZONTAL (Landscape móvil <= 960px ancho y <= 540px alto)
+   ========================================================================== */
+@media (max-width: 960px) and (max-height: 540px) and (orientation: landscape) {
+  .page.auth-page-rel {
+    padding: 8px 14px 12px !important;
   }
 
-  /* Notas rápidas PJ: en móviles estrechos 2 columnas compactas o 1 columna < 440px */
-  .pj-notas-rapidas-lista {
-    gap: 8px;
+  .auth-contenedor {
+    gap: 6px !important;
   }
 
-  .pj-nota-rapida-cuadro {
-    min-height: 92px;
+  .auth-logo {
+    max-width: 205px !important;
+    margin: 0 auto;
   }
 
-  .pj-tablero-notas-grid {
-    grid-template-columns: repeat(auto-fill, minmax(82px, 1fr));
-    gap: 8px;
+  .auth-card {
+    padding: 12px 16px !important;
   }
 
-  /* Archivador grid compacto */
-  .archivador-grid {
-    grid-template-columns: repeat(auto-fill, minmax(136px, 1fr)) !important;
-    gap: 10px;
+  .auth-card h1 {
+    font-size: 1.15rem !important;
+    margin-bottom: 4px !important;
   }
 
-  /* Popover de envío (Paloma) y divisas centrados y cómodos */
-  .divisa-popover,
-  .hud-enviar-popover {
-    width: calc(100vw - 16px) !important;
-    left: 8px !important;
-    right: 8px !important;
-    bottom: calc(10px + env(safe-area-inset-bottom, 0px)) !important;
+  .auth-card .tabs-center {
+    margin-bottom: 8px !important;
+  }
+
+  .auth-card .form {
+    gap: 8px !important;
+  }
+
+  .auth-card .form input,
+  .auth-card .input-con-icono input {
+    padding-top: 7px !important;
+    padding-bottom: 7px !important;
+  }
+
+  .recepcion-cuadricula {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+  }
+
+  .hexagono-grande {
+    width: 74px !important;
+    height: 82px !important;
+  }
+
+  .recorte-modal canvas,
+  .recorte-retrato-modal canvas {
+    max-width: min(210px, 50dvh) !important;
+    max-height: min(210px, 50dvh) !important;
+  }
+
+  /* Sala en horizontal: barra ultra-compacta + dock ultra-plano */
+  .sala-escena {
+    padding: calc(var(--movil-top) + 38px) 6px calc(var(--movil-bottom) + 48px) !important;
+  }
+
+  .sala-plano:not(.ajuste) {
+    width: min(94vw, calc((100dvh - 88px) * 1.7787)) !important;
+    max-width: none !important;
+    transform: rotateX(14deg) scale(1.01) !important;
+  }
+
+  .sala .esfera {
+    width: 30px !important;
+    height: 30px !important;
+  }
+
+  .sala .asiento-nombre {
+    font-size: 9px !important;
+    padding: 1px 6px !important;
+  }
+
+  .sala .asiento-apodo {
+    font-size: 0.66rem !important;
+    padding: 2px 7px !important;
+  }
+
+  .sala-posits-capa {
+    top: calc(var(--movil-top) + 42px) !important;
+    bottom: calc(var(--movil-bottom) + 52px) !important;
+    left: 6px !important;
+    right: 6px !important;
+  }
+
+  .sala-chat:not(.plegado) {
+    position: fixed !important;
+    top: calc(var(--movil-top) + 40px) !important;
+    left: var(--movil-left) !important;
+    right: auto !important;
+    bottom: calc(var(--movil-bottom) + 52px) !important;
+    width: min(330px, 46vw) !important;
+    min-width: 220px !important;
+    height: auto !important;
+    min-height: 120px !important;
+    max-height: none !important;
+    z-index: 58 !important;
+    border-radius: 12px !important;
+    box-shadow: 0 16px 40px rgb(0 0 0 / 78%) !important;
+  }
+
+  /* Dock inferior plano */
+  .sala-dock:not(.ajustable),
+  .hud-mapa-capa .sala-dock.en-mapa {
+    padding: 3px 7px 2px !important;
+    gap: 5px !important;
+    border-radius: 12px !important;
+  }
+
+  .sala-dock:not(.ajustable) .dock-item,
+  .hud-mapa-capa .sala-dock.en-mapa .dock-item {
+    min-width: 38px !important;
+    gap: 1px !important;
+  }
+
+  .sala-dock:not(.ajustable) .dock-btn,
+  .hud-mapa-capa .sala-dock.en-mapa .dock-btn {
+    width: 31px !important;
+    height: 31px !important;
+    border-radius: 8px !important;
+  }
+
+  .sala-dock:not(.ajustable) .dock-btn svg,
+  .hud-mapa-capa .sala-dock.en-mapa .dock-btn svg {
+    width: 17px !important;
+    height: 17px !important;
+  }
+
+  .sala-dock:not(.ajustable) .dock-etiqueta,
+  .hud-mapa-capa .sala-dock.en-mapa .dock-etiqueta {
+    font-size: 7.5px !important;
+  }
+
+  .sala-dock:not(.ajustable) .dock-separador-master {
+    height: 22px !important;
+  }
+
+  /* Dados rápidos anclados abajo-izquierda al mismo nivel del dock */
+  .dados-rapidos-contenedor {
+    position: fixed !important;
+    left: var(--movil-left) !important;
+    bottom: var(--movil-bottom) !important;
+    top: auto !important;
+    right: auto !important;
     transform: none !important;
+    gap: 0 !important;
+    z-index: 29 !important;
   }
 
-  .archivos-panel {
-    width: calc(100vw - 16px) !important;
-    right: 8px !important;
-    left: 8px !important;
+  .dados-rapidos {
+    padding: 3px 5px !important;
+    gap: 3px !important;
   }
 
-  .iro-popover {
+  .dado-rapido-btn {
+    min-width: 30px !important;
+    height: 36px !important;
+    padding: 2px 3px !important;
+  }
+
+  .dado-rapido-icono svg {
+    width: 15px !important;
+    height: 15px !important;
+  }
+
+  .dado-rapido-etiqueta {
+    font-size: 8px !important;
+  }
+
+  .tirada-panel,
+  .hud-mapa-capa .tirada-panel.en-mapa {
+    position: fixed !important;
+    left: 50% !important;
+    transform: translateX(-50%) !important;
+    top: auto !important;
+    bottom: calc(var(--movil-bottom) + 52px) !important;
+    max-width: calc(100vw - 16px) !important;
+    z-index: 63 !important;
+  }
+
+  .ficha-retro-tab {
+    bottom: calc(var(--movil-bottom) + 54px) !important;
+    padding: 6px 8px 6px 6px !important;
+    font-size: 8px !important;
+  }
+
+  /* Mapa en horizontal: maximizar el área táctica sin solapamientos */
+  .mapa-iniciativa-barra {
+    position: fixed !important;
+    top: calc(var(--movil-top) + 42px) !important;
     left: 50% !important;
     right: auto !important;
     transform: translateX(-50%) !important;
+    max-width: calc(100vw - 290px) !important;
+    z-index: 28 !important;
   }
 
-  /* HUD derecho/izquierdo de la sala más compacto para no tapar la mesa */
-  .sala-hud-derecha,
-  .sala-hud-izquierda {
-    gap: 6px;
+  .mapa-viewport {
+    top: calc(var(--movil-top) + 78px) !important;
+    left: 112px !important;
+    right: 4px !important;
+    bottom: calc(var(--movil-bottom) + 56px) !important;
   }
 
-  /* Chat más compacto en móvil */
-  .chat-panel,
-  .chat-en-mapa {
-    width: calc(100vw - 16px) !important;
-    left: 8px !important;
-    right: 8px !important;
-    max-height: 55dvh !important;
+  .mapa-jugadores-columna,
+  .mapa-jugadores-columna.con-master {
+    top: calc(var(--movil-top) + 78px) !important;
+    left: var(--movil-left) !important;
+    right: auto !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    max-width: 106px !important;
+    max-height: calc(100dvh - 134px) !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    gap: 3px !important;
+  }
+
+  .mapa-jugador-item {
+    transform: scale(0.8);
+    transform-origin: left top;
+  }
+
+  .mapa-tokens-dock {
+    left: auto !important;
+    right: var(--movil-right) !important;
+    bottom: calc(var(--movil-bottom) + 54px) !important;
+  }
+
+  .mapa-limbo {
+    left: auto !important;
+    right: var(--movil-right) !important;
+    bottom: calc(var(--movil-bottom) + 92px) !important;
+    max-width: 34vw !important;
+  }
+
+  .mapa-limbo:has(.mapa-limbo-vacio) {
+    display: none !important;
+  }
+
+  .mapa-token-barra {
+    bottom: calc(var(--movil-bottom) + 54px) !important;
   }
 }
 
-@media (max-width: 440px) {
+/* Horizontal estrecho (ej. 568px - 780px): evitar choque entre Dados rápidos y Dock */
+@media (max-width: 780px) and (max-height: 540px) and (orientation: landscape) {
+  .sala-dock:not(.ajustable),
+  .hud-mapa-capa .sala-dock.en-mapa {
+    left: auto !important;
+    right: var(--movil-right) !important;
+    transform: none !important;
+  }
+}
+
+/* Móviles verticales muy estrechos (<= 460px) */
+@media (max-width: 460px) {
   .pj-notas-rapidas-lista {
-    grid-template-columns: 1fr;
+    grid-template-columns: 1fr !important;
   }
 
   .pj-nota-iconos-grid {
@@ -286,21 +1549,12 @@
   }
 }
 
-/* Interacción táctil en teléfonos y tablets: evitar scroll/zoom al dibujar o mover tokens */
+/* Pantallas táctiles puras: dibujo y arrastre de tokens sin scroll del navegador */
 @media (hover: none) and (pointer: coarse) {
   .pizarra-dibujo-svg-3x3,
   .mapa-lienzo,
+  .mapa-viewport,
   .mapa-escenario {
     touch-action: none;
-  }
-
-  /* Áreas táctiles mínimas cómodas en controles principales */
-  .archivador-btn,
-  .pizarra-btn,
-  .mapa-btn-primario,
-  .mapa-btn-sec,
-  .pj-nota-lapiz-btn,
-  .dado-rapido-btn {
-    min-height: 36px;
   }
 }

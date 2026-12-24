@@ -4062,6 +4062,8 @@ export function Sala({
                 className={`sala-btn hud-barra-movil${mochilaAbierta ? " activo" : ""}`}
                 onClick={() => {
                   setDivisaAbierta(false);
+                  setHuchaAbierta(false);
+                  setEnviarPopoverAbierto(false);
                   setMasterDivisasAbierto(false);
                   setMasterMochilasAbierto(false);
                   setMochilaAbierta(v => !v);
@@ -4070,6 +4072,33 @@ export function Sala({
               >
                 <IconoMochilaPixel size={20} />
                 <span>{mochilaActual.length}</span>
+              </button>
+
+              <button
+                type="button"
+                className={`sala-btn hud-barra-movil${enviarPopoverAbierto ? " activo" : ""}`}
+                onClick={() => {
+                  setDivisaAbierta(false);
+                  setHuchaAbierta(false);
+                  setMochilaAbierta(false);
+                  setMasterDivisasAbierto(false);
+                  setMasterMochilasAbierto(false);
+                  setEnviarPopoverAbierto(v => {
+                    const siguiente = !v;
+                    const destinos = jugadores.filter(
+                      j => j.activo && j.id !== yoAsientoId && j.usuarioId !== miUsuarioId
+                    );
+                    if (siguiente && !enviarDestinoId && destinos.length > 0) {
+                      setEnviarDestinoId(destinos[0].id);
+                    }
+                    return siguiente;
+                  });
+                }}
+                aria-expanded={enviarPopoverAbierto}
+                aria-label="Enviar objeto, nota o divisa"
+                title="Enviar objeto, nota o documento a otro jugador"
+              >
+                <IconoPaloma size={18} />
               </button>
 
               {esMaster && (
@@ -4814,6 +4843,26 @@ export function Sala({
                 </span>
                 <span>{divisaActual.toLocaleString("es-ES")}</span>
               </div>
+
+              {divisasLista.length > 1 && (
+                <div className="divisa-selector-movil" role="group" aria-label="Cambiar divisa">
+                  {divisasLista.map((d, idx) => (
+                    <button
+                      key={d.id}
+                      type="button"
+                      className={`divisa-selector-movil-chip${idx === indiceDivisa ? " activo" : ""}`}
+                      onClick={() => setIndiceDivisa(idx)}
+                    >
+                      <span
+                        className="compartir-jugador-punto"
+                        style={{ backgroundColor: d.color, width: "7px", height: "7px" }}
+                        aria-hidden="true"
+                      />
+                      <span>{d.nombre}</span>
+                    </button>
+                  ))}
+                </div>
+              )}
 
               <div className="divisa-paso-row">
                 <span className="dados-campo-etiqueta">Paso +/-</span>

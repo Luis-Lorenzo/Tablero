@@ -2126,6 +2126,99 @@ export function HudSalaCompartido({
       </div>
 
       <div
+        className="hud-mapa-barra-movil"
+        aria-label="Economía, mochila y envíos"
+        style={{ pointerEvents: "auto" }}
+      >
+        <button
+          type="button"
+          className={`sala-btn${divisaAbierta ? " activo" : ""}`}
+          onClick={() => {
+            setMochilaAbierta(false);
+            setHuchaAbierta(false);
+            setEnviarPopoverAbierto(false);
+            setMasterDivisasAbierto(false);
+            setMasterMochilasAbierto(false);
+            setDivisaAbierta(v => !v);
+          }}
+          aria-expanded={divisaAbierta}
+          aria-label={`Gestionar ${nombreDivisaActiva}`}
+          title={`${nombreDivisaActiva}: ${divisaActual.toLocaleString("es-ES")}`}
+        >
+          <IconoMonedasPixel size={18} color={divisaActiva.color} />
+          <span>{formatearDivisaCompacta(divisaActual)}</span>
+        </button>
+
+        <button
+          type="button"
+          className={`sala-btn${mochilaAbierta ? " activo" : ""}`}
+          onClick={() => {
+            setDivisaAbierta(false);
+            setHuchaAbierta(false);
+            setEnviarPopoverAbierto(false);
+            setMasterDivisasAbierto(false);
+            setMasterMochilasAbierto(false);
+            setMochilaAbierta(v => !v);
+          }}
+          aria-expanded={mochilaAbierta}
+          aria-label="Abrir mochila"
+          title="Abrir mochila"
+        >
+          <IconoMochilaPixel size={18} />
+          <span>{mochilaActual.length}</span>
+        </button>
+
+        <button
+          type="button"
+          className={`sala-btn${enviarPopoverAbierto ? " activo" : ""}`}
+          onClick={() => {
+            setDivisaAbierta(false);
+            setHuchaAbierta(false);
+            setMochilaAbierta(false);
+            setMasterDivisasAbierto(false);
+            setMasterMochilasAbierto(false);
+            setEnviarPopoverAbierto(v => {
+              const siguiente = !v;
+              if (siguiente && !enviarDestinoId && destinatariosDisponibles.length > 0) {
+                setEnviarDestinoId(destinatariosDisponibles[0].id);
+              }
+              return siguiente;
+            });
+          }}
+          aria-expanded={enviarPopoverAbierto}
+          aria-label="Enviar objeto, nota o divisa"
+          title="Enviar objeto, nota o documento a otro jugador"
+        >
+          <IconoPaloma size={17} />
+        </button>
+
+        {esMaster && (
+          <>
+            <button
+              type="button"
+              className={`sala-btn${masterDivisasAbierto ? " activo" : ""}`}
+              onClick={() => alternarPanelMaster("divisas")}
+              aria-expanded={masterDivisasAbierto}
+              aria-label={`Ver ${divisaNombre} de jugadores`}
+              title={`Ver ${divisaNombre} de jugadores conectados`}
+            >
+              <IconoBilletePixel size={17} />
+            </button>
+            <button
+              type="button"
+              className={`sala-btn${masterMochilasAbierto ? " activo" : ""}`}
+              onClick={() => alternarPanelMaster("mochilas")}
+              aria-expanded={masterMochilasAbierto}
+              aria-label="Inspeccionar mochilas de jugadores"
+              title="Inspeccionar mochilas de jugadores"
+            >
+              <IconoLupaPixel size={17} />
+            </button>
+          </>
+        )}
+      </div>
+
+      <div
         className="sala-hud-derecha"
         aria-label="Divisa y mochila"
         style={{ pointerEvents: "auto" }}
@@ -2720,6 +2813,26 @@ export function HudSalaCompartido({
             </span>
             <span>{divisaActual.toLocaleString("es-ES")}</span>
           </div>
+
+          {divisasLista.length > 1 && (
+            <div className="divisa-selector-movil" role="group" aria-label="Cambiar divisa">
+              {divisasLista.map((d, idx) => (
+                <button
+                  key={d.id}
+                  type="button"
+                  className={`divisa-selector-movil-chip${idx === indiceDivisa ? " activo" : ""}`}
+                  onClick={() => setIndiceDivisa(idx)}
+                >
+                  <span
+                    className="compartir-jugador-punto"
+                    style={{ backgroundColor: d.color, width: "7px", height: "7px" }}
+                    aria-hidden="true"
+                  />
+                  <span>{d.nombre}</span>
+                </button>
+              ))}
+            </div>
+          )}
 
           <div className="divisa-paso-row">
             <span className="dados-campo-etiqueta">Paso +/-</span>

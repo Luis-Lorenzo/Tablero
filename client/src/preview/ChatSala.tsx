@@ -6,6 +6,7 @@ import type {
   PointerEvent as ReactPointerEvent
 } from "react";
 import { Crown, Lock, MessageSquare, Minus, Plus, Send, X } from "lucide-react";
+import { esDispositivoMovil } from "./movil";
 import type { JugadorPreview, MensajeSala, RectPizarra } from "./tipos";
 
 interface ChatSalaProps {
@@ -54,7 +55,8 @@ export function ChatSala({
   onIniciarArrastre,
   onIniciarRedimension
 }: ChatSalaProps) {
-  const [plegado, setPlegado] = useState(false);
+  const [plegado, setPlegado] = useState(() => esDispositivoMovil());
+  const [vistosCount, setVistosCount] = useState(() => mensajes.length);
   const [filtro, setFiltro] = useState<FiltroChat>("chat");
   const [texto, setTexto] = useState("");
   const [destinatarios, setDestinatarios] = useState<Destinatario[]>([]);
@@ -72,9 +74,17 @@ export function ChatSala({
   });
 
   useEffect(() => {
+    if (!plegado || mensajes.length < vistosCount) {
+      setVistosCount(mensajes.length);
+    }
+  }, [plegado, mensajes.length, vistosCount]);
+
+  useEffect(() => {
     if (plegado || !listaRef.current) return;
     listaRef.current.scrollTop = listaRef.current.scrollHeight;
   }, [mensajesFiltrados.length, filtro, plegado]);
+
+  const noLeidos = plegado ? Math.max(0, mensajes.length - vistosCount) : 0;
 
   const filtroMencion = extraerFiltroMencion(texto);
   const candidatos =
@@ -171,11 +181,30 @@ export function ChatSala({
       style={estilo}
       aria-label="Chat de la sala"
     >
-      <header className="chat-cabecera" onPointerDown={onIniciarArrastre}>
+      <header
+        className="chat-cabecera"
+        onPointerDown={evento => {
+          if (plegado && esDispositivoMovil()) return;
+          onIniciarArrastre?.(evento);
+        }}
+        onClick={() => {
+          if (plegado && esDispositivoMovil()) {
+            setPlegado(false);
+          }
+        }}
+      >
         <div className="chat-cabecera-izq">
           <span className="chat-titulo">
             <MessageSquare size={13} aria-hidden="true" />
             <span>Chat</span>
+            {noLeidos > 0 && (
+              <span
+                className="chat-no-leidos-badge"
+                aria-label={`${noLeidos} mensajes nuevos`}
+              >
+                {noLeidos > 99 ? "99+" : noLeidos}
+              </span>
+            )}
           </span>
         </div>
         <div
@@ -207,7 +236,10 @@ export function ChatSala({
           type="button"
           className="chat-plegar-btn"
           onPointerDown={e => e.stopPropagation()}
-          onClick={() => setPlegado(p => !p)}
+          onClick={e => {
+            e.stopPropagation();
+            setPlegado(p => !p);
+          }}
           aria-expanded={!plegado}
           aria-label={plegado ? "Expandir chat" : "Plegar chat"}
           title={plegado ? "Expandir chat" : "Plegar chat"}
