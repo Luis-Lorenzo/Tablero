@@ -53,6 +53,7 @@ import {
   nuevoIdElemento
 } from "../../preview/compartir";
 import {
+  calcularVolumenMusicaReal,
   estaMusicaSilenciada,
   obtenerVolumenMusica,
   reproducirSonidoMonedas,
@@ -1603,7 +1604,7 @@ function SalaRealContent({
 
     audio.loop = musicaAmbiente.loop;
     audio.muted = musicaSilenciadaLocal;
-    audio.volume = Math.max(0, Math.min(1, volumenMusicaLocal));
+    audio.volume = calcularVolumenMusicaReal(volumenMusicaLocal);
 
     if (!pistaActual) {
       audio.pause();

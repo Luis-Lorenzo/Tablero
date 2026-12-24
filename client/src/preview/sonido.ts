@@ -75,6 +75,16 @@ export function guardarVolumenMusica(volumen: number): void {
 }
 
 /**
+ * Aplica una curva perceptiva (exponencial) al deslizador lineal 0..1 de la
+ * música de ambiente para que el rango bajo (1%–25%) sea realmente suave.
+ */
+export function calcularVolumenMusicaReal(nivel: number): number {
+  const limpio = Number.isFinite(nivel) ? Math.max(0, Math.min(1, nivel)) : 0;
+  if (limpio <= 0) return 0;
+  return Math.min(1, Math.pow(limpio, 2.6));
+}
+
+/**
  * Sintetiza un breve tono leve de notificación con Web Audio API, sin depender
  * de archivos de audio externos.
  */
@@ -218,7 +228,7 @@ export function reproducirSonidoMonedas(delta: number = 1): void {
     }
 
     const audio = new Audio(ruta);
-    audio.volume = 0.75;
+    audio.volume = 0.45;
     void audio.play().catch(() => undefined);
   } catch {
     // Silencioso si el navegador bloquea el audio.
