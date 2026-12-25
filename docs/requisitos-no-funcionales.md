@@ -46,8 +46,9 @@ trabajo por petición:
 - **Verificado:** cookie de sesión `httpOnly`, `sameSite=lax`, `secure` en
   producción, `maxAge` de una semana y `rolling`.
 - **Verificado:** `SESSION_SECRET` tiene un valor por defecto inseguro para
-  desarrollo; en producción debe definirse uno fuerte. El código no impide
-  arrancar en producción con el valor por defecto: es una comprobación manual.
+  desarrollo; en producción debe definirse uno fuerte. Si falta o tiene menos de
+  32 caracteres, el servidor no arranca (`comprobarSecretoSesion` en
+  `src/lib/config.ts`).
 - **Verificado:** el bloqueo por fuerza bruta se evalúa antes de comprobar la
   contraseña.
 - **Verificado:** los tokens de verificación se guardan como hash SHA-256, con
